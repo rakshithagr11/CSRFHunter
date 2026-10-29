@@ -28,13 +28,14 @@ part of the shipped model.
 
 ## 2. ML evaluation
 
-The production evaluation uses five-fold `GroupKFold` grouped by website,
-with seeds 0–4. SMOTE is fitted only on each training fold. The filtered
-GET/POST comparison is a separate, no-SMOTE experiment.
+The production evaluation is leave-websites-out: five-fold `GroupKFold`
+grouped by website, with seeds 0–4, on all labeled HTTP methods. SMOTE is
+fitted only on each training fold. The filtered GET/POST comparison is a
+separate, no-SMOTE experiment.
 
 | Evaluation | Data / split | Model setup | PR-AUC or data result |
 |---|---|---|---:|
-| Production setup | 5,914 labeled requests, all HTTP methods, 51 sites; grouped by website | SMOTE + XGBoost; SMOTE inside folds | **0.706 ± 0.014** |
+| Leave-websites-out production setup | 5,914 labeled requests, all HTTP methods, 51 sites; grouped by website | SMOTE + XGBoost; SMOTE inside folds | **0.706 ± 0.014** |
 | Leave-websites-out comparison | 5,726 GET/POST rows; grouped by website | XGBoost, no SMOTE | 0.681 ± 0.014 |
 | Random-split comparison | 5,726 GET/POST rows | XGBoost, no SMOTE | 0.803 ± 0.001 |
 | Duplicate-feature analysis | Filtered GET/POST rows | Identical feature rows | 46% duplicate rows |
@@ -58,6 +59,10 @@ training details are in [ml_eval_notes.md](./ml_eval_notes.md).
 See [replay_audit_notes.md](./replay_audit_notes.md) for the recorded
 implementation checks. The bWAPP Change Secret page still has no state oracle;
 that action remains inconclusive rather than being inferred from its response.
+Replay verdicts are `NO_SERVER_PROTECTION`, `WEAK_TOKEN`,
+`HEADER_CHECK_ONLY`, `TOKEN_PROTECTED`, or `INCONCLUSIVE`.
+`POLICY_PROTECTED` is a separate cookie-policy-stage verdict and is not mixed
+into the replay confusion matrix.
 
 ## 4. Testbed evaluation
 
@@ -83,10 +88,13 @@ project-built test suite, not an independent benchmark.
 ## 5. Ablation results
 
 The testbed component ablation contains 54 testbed configurations plus four
-manually labeled real-app requests. The noisy-session experiment is a separate
-evaluation over 946 manually labeled requests from DVWA and bWAPP, including
-five vulnerable positives. Screening-only stages count selected candidates;
-replay stages count only state-oracle-confirmed findings.
+real-app requests. Its ground-truth labels were refined after error analysis.
+The noisy-session experiment is a separate evaluation over 946 requests from
+the two local lab apps, DVWA and bWAPP, including five vulnerable positives.
+The assistant populated the 946 request labels from the capture and recorded
+actions; the user checked them against the actions performed. These labels
+were not independently authored. Screening-only stages count selected audit
+candidates; replay stages count only state-oracle-confirmed findings.
 
 | Evaluation / variant | Selected / total | Found or surfaced | False positives | Missed | Inconclusive | HTTP requests | Runtime |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -102,13 +110,20 @@ replay stages count only state-oracle-confirmed findings.
 On the testbed pool, ML-only selected 19% fewer candidates than replaying
 everything but surfaced only 29 of 35 positives. The override recovered the
 remaining six, but its `pw` substring matches `new_pw` in every testbed case,
-so it selected all 58 cases and removed the triage savings. In the 946-request
-noisy session, ML + override surfaced all five labeled positives without
-replay. Replay confirmed four; the bWAPP Change Secret request
+so it selected all 58 cases and removed the triage savings.
+
+On the 946-request noisy-session result, ML + override selected 30 audit
+candidates (a 96.8% reduction from 946) and surfaced all five labeled
+positives at screening time. The override was developed and evaluated using
+these same two lab apps; it has not been validated on held-out applications.
+Full-system replay confirmed four of five positives; the bWAPP Change Secret request
 (`bwapp-000631`, `POST /csrf_3.php`) was inconclusive and accounts for the one
 missed vulnerable positive. The other four noisy-session inconclusives were
 non-vulnerable login or password-restoration requests without supported
-replay oracles.
+replay oracles. The candidate reduction is not an HTTP-request reduction:
+full system sent 252 HTTP requests, versus 235 for replay-everything.
+Both ablation datasets are controlled lab/testbed evidence, not evidence of
+performance on production sites.
 
 The testbed ablation details are in [ablation.md](./ablation.md), and the
 noisy-session metrics and case-level results are in
@@ -118,9 +133,9 @@ noisy-session metrics and case-level results are in
 
 | Limitation | Scope / consequence |
 |---|---|
-| Small positive sample and two lab apps | The noisy-session capture has five hand-labeled vulnerable requests across DVWA and bWAPP; it does not establish performance on production sites. |
+| Small positive sample and two lab apps | The noisy-session capture has five vulnerable positives across DVWA and bWAPP; these two local lab apps do not establish performance on production sites. |
 | Account and authentication coverage | App adapters rely on session-cookie authentication and support at most two account identities (Alice/Bob); the bWAPP demo uses one account and cannot exercise a two-account token comparison. |
-| Override scope | The override is a parameter-name substring heuristic for supported adapters, not semantic intent analysis; `pw` can create substantial over-selection. |
+| Override scope | The override is a parameter-name substring heuristic developed and evaluated on the same two lab apps, not semantic intent analysis or a held-out-app result; `pw` can create substantial over-selection. |
 | Inconclusive outcomes | In the separate 58-case component ablation, three cases were inconclusive: two opaque-token testbed configurations and bWAPP Change Secret. In the 946-request noisy replay, five selected state-changing records were inconclusive, including that secret action and four login/restoration requests. |
 | Self-built testbed | Its 54 configurations test declared behaviors and error-analysis refinements, not the diversity of independently maintained web applications. |
 | Missing Change Secret oracle | The optional bWAPP stored-secret state oracle was not implemented. The replay result therefore remains `INCONCLUSIVE`; the reported 4/5 replay-confirmed noisy-session result is retained. |
