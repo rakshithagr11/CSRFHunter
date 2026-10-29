@@ -1,0 +1,10 @@
+# Python 3.12. Unpinned; for exact versions run:  pip freeze > requirements-lock.txt
+pandas
+scikit-learn
+imbalanced-learn
+xgboost
+joblib
+matplotlib
+playwright
+requests
+flask

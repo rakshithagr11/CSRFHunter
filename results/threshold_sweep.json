@@ -1,0 +1,119 @@
+{
+  "experiment": "Threshold sweep over stored ablation scores",
+  "source": "results/ablation.json",
+  "http_requests_sent": 0,
+  "cases": 58,
+  "ground_truth_vulnerabilities": 35,
+  "thresholds": [
+    {
+      "threshold": 0.05,
+      "cases_selected": 58,
+      "vulnerabilities_surfaced": 35,
+      "false_positive_candidates": 23,
+      "vulnerabilities_missed": 0,
+      "recall": 1.0,
+      "cases_skipped": 0
+    },
+    {
+      "threshold": 0.1,
+      "cases_selected": 58,
+      "vulnerabilities_surfaced": 35,
+      "false_positive_candidates": 23,
+      "vulnerabilities_missed": 0,
+      "recall": 1.0,
+      "cases_skipped": 0
+    },
+    {
+      "threshold": 0.15,
+      "cases_selected": 51,
+      "vulnerabilities_surfaced": 31,
+      "false_positive_candidates": 20,
+      "vulnerabilities_missed": 4,
+      "recall": 0.8857142857142857,
+      "cases_skipped": 7
+    },
+    {
+      "threshold": 0.2,
+      "cases_selected": 51,
+      "vulnerabilities_surfaced": 31,
+      "false_positive_candidates": 20,
+      "vulnerabilities_missed": 4,
+      "recall": 0.8857142857142857,
+      "cases_skipped": 7
+    },
+    {
+      "threshold": 0.24,
+      "cases_selected": 47,
+      "vulnerabilities_surfaced": 29,
+      "false_positive_candidates": 18,
+      "vulnerabilities_missed": 6,
+      "recall": 0.8285714285714286,
+      "cases_skipped": 11
+    },
+    {
+      "threshold": 0.25,
+      "cases_selected": 47,
+      "vulnerabilities_surfaced": 29,
+      "false_positive_candidates": 18,
+      "vulnerabilities_missed": 6,
+      "recall": 0.8285714285714286,
+      "cases_skipped": 11
+    },
+    {
+      "threshold": 0.3,
+      "cases_selected": 46,
+      "vulnerabilities_surfaced": 28,
+      "false_positive_candidates": 18,
+      "vulnerabilities_missed": 7,
+      "recall": 0.8,
+      "cases_skipped": 12
+    },
+    {
+      "threshold": 0.35,
+      "cases_selected": 46,
+      "vulnerabilities_surfaced": 28,
+      "false_positive_candidates": 18,
+      "vulnerabilities_missed": 7,
+      "recall": 0.8,
+      "cases_skipped": 12
+    },
+    {
+      "threshold": 0.4,
+      "cases_selected": 46,
+      "vulnerabilities_surfaced": 28,
+      "false_positive_candidates": 18,
+      "vulnerabilities_missed": 7,
+      "recall": 0.8,
+      "cases_skipped": 12
+    },
+    {
+      "threshold": 0.45,
+      "cases_selected": 42,
+      "vulnerabilities_surfaced": 25,
+      "false_positive_candidates": 17,
+      "vulnerabilities_missed": 10,
+      "recall": 0.7142857142857143,
+      "cases_skipped": 16
+    },
+    {
+      "threshold": 0.5,
+      "cases_selected": 42,
+      "vulnerabilities_surfaced": 25,
+      "false_positive_candidates": 17,
+      "vulnerabilities_missed": 10,
+      "recall": 0.7142857142857143,
+      "cases_skipped": 16
+    }
+  ],
+  "mitch_threshold_point": {
+    "threshold": 0.24,
+    "cases_selected": 47,
+    "vulnerabilities_surfaced": 29,
+    "false_positive_candidates": 18,
+    "vulnerabilities_missed": 6,
+    "recall": 0.8285714285714286,
+    "cases_skipped": 11
+  },
+  "highest_threshold_at_or_above_95_percent_recall_while_skipping_cases": null,
+  "scope_note": "This is a post-hoc operating point on a 58-case, project-built testbed plus four manually labeled real-app requests, not a held-out threshold estimate."
+}

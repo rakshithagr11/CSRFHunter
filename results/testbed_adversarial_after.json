@@ -1,0 +1,1680 @@
+{
+  "test": "scanner/evaluate_testbed.py",
+  "configuration_count": 54,
+  "summary": {
+    "correct": 52,
+    "inconclusive": 2,
+    "wrong": 0
+  },
+  "accuracy_all": 0.9629629629629629,
+  "accuracy_decided_only": 1.0,
+  "confusion_matrix": {
+    "rows": "expected verdict",
+    "columns": "scanner verdict (INCONCLUSIVE retained as its own column)",
+    "labels": [
+      "NO_SERVER_PROTECTION",
+      "HEADER_CHECK_ONLY",
+      "WEAK_TOKEN",
+      "TOKEN_PROTECTED",
+      "INCONCLUSIVE"
+    ],
+    "counts": {
+      "NO_SERVER_PROTECTION": {
+        "NO_SERVER_PROTECTION": 6,
+        "HEADER_CHECK_ONLY": 0,
+        "WEAK_TOKEN": 0,
+        "TOKEN_PROTECTED": 0,
+        "INCONCLUSIVE": 0
+      },
+      "HEADER_CHECK_ONLY": {
+        "NO_SERVER_PROTECTION": 0,
+        "HEADER_CHECK_ONLY": 3,
+        "WEAK_TOKEN": 0,
+        "TOKEN_PROTECTED": 0,
+        "INCONCLUSIVE": 0
+      },
+      "WEAK_TOKEN": {
+        "NO_SERVER_PROTECTION": 0,
+        "HEADER_CHECK_ONLY": 0,
+        "WEAK_TOKEN": 25,
+        "TOKEN_PROTECTED": 0,
+        "INCONCLUSIVE": 0
+      },
+      "TOKEN_PROTECTED": {
+        "NO_SERVER_PROTECTION": 0,
+        "HEADER_CHECK_ONLY": 0,
+        "WEAK_TOKEN": 0,
+        "TOKEN_PROTECTED": 18,
+        "INCONCLUSIVE": 2
+      },
+      "INCONCLUSIVE": {
+        "NO_SERVER_PROTECTION": 0,
+        "HEADER_CHECK_ONLY": 0,
+        "WEAK_TOKEN": 0,
+        "TOKEN_PROTECTED": 0,
+        "INCONCLUSIVE": 0
+      }
+    }
+  },
+  "previously_correct_configurations_preserved": 46,
+  "name_hint_regression_check_count": 33,
+  "baseline_comparison": {
+    "baseline_file": "results/testbed_after_token_detection.json",
+    "baseline_count": 46,
+    "preserved_count": 46,
+    "missing_config_ids": [],
+    "changed_verdicts": []
+  },
+  "new_opaque_name_configurations": [
+    {
+      "config_id": "token__get__form__x",
+      "mode": "token",
+      "shape": "GET/form",
+      "token_name": "x",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "x",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__post__form___t",
+      "mode": "token",
+      "shape": "POST/form",
+      "token_name": "_t",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": false,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "_t",
+      "detected_header": null,
+      "detection_evidence": "different_high_entropy_alice_bob_values",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__post__json__nonce",
+      "mode": "token",
+      "shape": "POST/json",
+      "token_name": "nonce",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": false,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "nonce",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__get__form__a1b2",
+      "mode": "token",
+      "shape": "GET/form",
+      "token_name": "a1b2",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": false,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "a1b2",
+      "detected_header": null,
+      "detection_evidence": "different_high_entropy_alice_bob_values",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "none__post__form__none__hidden_constant_field",
+      "mode": "none",
+      "shape": "POST/form",
+      "token_name": "-",
+      "token_setting": {
+        "server_mode": "none",
+        "hidden_field": true,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": "action",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "NO_SERVER_PROTECTION",
+      "got": "NO_SERVER_PROTECTION",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_static__post__form__x__static_shared_token",
+      "mode": "token_static",
+      "shape": "POST/form",
+      "token_name": "x",
+      "token_setting": {
+        "server_mode": "token_static",
+        "hidden_field": true,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": "x",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "origin_absent_allow__post__form__none__origin_check_allows_absent",
+      "mode": "origin_absent_allow",
+      "shape": "POST/form",
+      "token_name": "-",
+      "token_setting": {
+        "server_mode": "origin_absent_allow",
+        "hidden_field": false,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "NO_SERVER_PROTECTION",
+      "got": "NO_SERVER_PROTECTION",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "referer_substring__post__form__none__referer_substring_bypass",
+      "mode": "referer_substring",
+      "shape": "POST/form",
+      "token_name": "-",
+      "token_setting": {
+        "server_mode": "referer_substring",
+        "hidden_field": false,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "NO_SERVER_PROTECTION",
+      "got": "NO_SERVER_PROTECTION",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_rotating__post__form___rotate__per_request_rotating_token",
+      "mode": "token_rotating",
+      "shape": "POST/form",
+      "token_name": "_rotate",
+      "token_setting": {
+        "server_mode": "token_rotating",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "_rotate",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "custom_header__post__form__header_token__custom_header_token",
+      "mode": "custom_header",
+      "shape": "POST/form",
+      "token_name": "header_token",
+      "token_setting": {
+        "server_mode": "custom_header",
+        "hidden_field": false,
+        "alice_bob_values_differ": false,
+        "token_header": "X-CSRF-Token"
+      },
+      "detected": null,
+      "detected_header": "X-CSRF-Token",
+      "detection_evidence": "recognized_custom_header",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_short__post__form__x__short_opaque_token",
+      "mode": "token_short",
+      "shape": "POST/form",
+      "token_name": "x",
+      "token_setting": {
+        "server_mode": "token_short",
+        "hidden_field": false,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "TOKEN_PROTECTED",
+      "got": "INCONCLUSIVE",
+      "ok": false,
+      "is_new": true,
+      "outcome": "inconclusive"
+    },
+    {
+      "config_id": "token_low_entropy__post__form__low__low_entropy_opaque_token",
+      "mode": "token_low_entropy",
+      "shape": "POST/form",
+      "token_name": "low",
+      "token_setting": {
+        "server_mode": "token_low_entropy",
+        "hidden_field": false,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "TOKEN_PROTECTED",
+      "got": "INCONCLUSIVE",
+      "ok": false,
+      "is_new": true,
+      "outcome": "inconclusive"
+    }
+  ],
+  "new_name_note": "nonce was already present in TOKEN_NAME_HINTS; x, _t, and a1b2 exercise hidden-field or cross-account entropy evidence without a recognized name.",
+  "ground_truth_note": "Ground truth comes from testbed server configuration. WEAK_TOKEN denotes a recognized token that is bypassable; NO_SERVER_PROTECTION denotes an unprotected endpoint, including a low-entropy hidden non-token field that the server ignores.",
+  "known_limitations": [
+    {
+      "config_id": "token_short__post__form__x__short_opaque_token",
+      "expected": "TOKEN_PROTECTED",
+      "got": "INCONCLUSIVE",
+      "reason": "Opaque value is shorter than 8 characters or has insufficient entropy; it is not a hidden field and its name is not a token hint."
+    },
+    {
+      "config_id": "token_low_entropy__post__form__low__low_entropy_opaque_token",
+      "expected": "TOKEN_PROTECTED",
+      "got": "INCONCLUSIVE",
+      "reason": "Opaque value is shorter than 8 characters or has insufficient entropy; it is not a hidden field and its name is not a token hint."
+    }
+  ],
+  "adversarial_configurations": [
+    {
+      "config_id": "none__post__form__none__hidden_constant_field",
+      "mode": "none",
+      "shape": "POST/form",
+      "token_name": "-",
+      "token_setting": {
+        "server_mode": "none",
+        "hidden_field": true,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": "action",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "NO_SERVER_PROTECTION",
+      "got": "NO_SERVER_PROTECTION",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_static__post__form__x__static_shared_token",
+      "mode": "token_static",
+      "shape": "POST/form",
+      "token_name": "x",
+      "token_setting": {
+        "server_mode": "token_static",
+        "hidden_field": true,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": "x",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "origin_absent_allow__post__form__none__origin_check_allows_absent",
+      "mode": "origin_absent_allow",
+      "shape": "POST/form",
+      "token_name": "-",
+      "token_setting": {
+        "server_mode": "origin_absent_allow",
+        "hidden_field": false,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "NO_SERVER_PROTECTION",
+      "got": "NO_SERVER_PROTECTION",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "referer_substring__post__form__none__referer_substring_bypass",
+      "mode": "referer_substring",
+      "shape": "POST/form",
+      "token_name": "-",
+      "token_setting": {
+        "server_mode": "referer_substring",
+        "hidden_field": false,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "NO_SERVER_PROTECTION",
+      "got": "NO_SERVER_PROTECTION",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_rotating__post__form___rotate__per_request_rotating_token",
+      "mode": "token_rotating",
+      "shape": "POST/form",
+      "token_name": "_rotate",
+      "token_setting": {
+        "server_mode": "token_rotating",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "_rotate",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "custom_header__post__form__header_token__custom_header_token",
+      "mode": "custom_header",
+      "shape": "POST/form",
+      "token_name": "header_token",
+      "token_setting": {
+        "server_mode": "custom_header",
+        "hidden_field": false,
+        "alice_bob_values_differ": false,
+        "token_header": "X-CSRF-Token"
+      },
+      "detected": null,
+      "detected_header": "X-CSRF-Token",
+      "detection_evidence": "recognized_custom_header",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_short__post__form__x__short_opaque_token",
+      "mode": "token_short",
+      "shape": "POST/form",
+      "token_name": "x",
+      "token_setting": {
+        "server_mode": "token_short",
+        "hidden_field": false,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "TOKEN_PROTECTED",
+      "got": "INCONCLUSIVE",
+      "ok": false,
+      "is_new": true,
+      "outcome": "inconclusive"
+    },
+    {
+      "config_id": "token_low_entropy__post__form__low__low_entropy_opaque_token",
+      "mode": "token_low_entropy",
+      "shape": "POST/form",
+      "token_name": "low",
+      "token_setting": {
+        "server_mode": "token_low_entropy",
+        "hidden_field": false,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "TOKEN_PROTECTED",
+      "got": "INCONCLUSIVE",
+      "ok": false,
+      "is_new": true,
+      "outcome": "inconclusive"
+    }
+  ],
+  "baseline_nine_opaque_k_cases": [
+    {
+      "config_id": "token__get__form__k",
+      "expected_verdict": "TOKEN_PROTECTED",
+      "scanner_verdict_before_detection_change": "INCONCLUSIVE",
+      "scanner_verdict_after_detection_change": "TOKEN_PROTECTED",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      }
+    },
+    {
+      "config_id": "token__post__form__k",
+      "expected_verdict": "TOKEN_PROTECTED",
+      "scanner_verdict_before_detection_change": "INCONCLUSIVE",
+      "scanner_verdict_after_detection_change": "TOKEN_PROTECTED",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      }
+    },
+    {
+      "config_id": "token__post__json__k",
+      "expected_verdict": "TOKEN_PROTECTED",
+      "scanner_verdict_before_detection_change": "INCONCLUSIVE",
+      "scanner_verdict_after_detection_change": "TOKEN_PROTECTED",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      }
+    },
+    {
+      "config_id": "token_ignored__get__form__k",
+      "expected_verdict": "WEAK_TOKEN",
+      "scanner_verdict_before_detection_change": "NO_SERVER_PROTECTION",
+      "scanner_verdict_after_detection_change": "WEAK_TOKEN",
+      "token_setting": {
+        "server_mode": "token_ignored",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      }
+    },
+    {
+      "config_id": "token_ignored__post__form__k",
+      "expected_verdict": "WEAK_TOKEN",
+      "scanner_verdict_before_detection_change": "NO_SERVER_PROTECTION",
+      "scanner_verdict_after_detection_change": "WEAK_TOKEN",
+      "token_setting": {
+        "server_mode": "token_ignored",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      }
+    },
+    {
+      "config_id": "token_ignored__post__json__k",
+      "expected_verdict": "WEAK_TOKEN",
+      "scanner_verdict_before_detection_change": "NO_SERVER_PROTECTION",
+      "scanner_verdict_after_detection_change": "WEAK_TOKEN",
+      "token_setting": {
+        "server_mode": "token_ignored",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      }
+    },
+    {
+      "config_id": "token_unbound__get__form__k",
+      "expected_verdict": "WEAK_TOKEN",
+      "scanner_verdict_before_detection_change": "INCONCLUSIVE",
+      "scanner_verdict_after_detection_change": "WEAK_TOKEN",
+      "token_setting": {
+        "server_mode": "token_unbound",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      }
+    },
+    {
+      "config_id": "token_unbound__post__form__k",
+      "expected_verdict": "WEAK_TOKEN",
+      "scanner_verdict_before_detection_change": "INCONCLUSIVE",
+      "scanner_verdict_after_detection_change": "WEAK_TOKEN",
+      "token_setting": {
+        "server_mode": "token_unbound",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      }
+    },
+    {
+      "config_id": "token_unbound__post__json__k",
+      "expected_verdict": "WEAK_TOKEN",
+      "scanner_verdict_before_detection_change": "INCONCLUSIVE",
+      "scanner_verdict_after_detection_change": "WEAK_TOKEN",
+      "token_setting": {
+        "server_mode": "token_unbound",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      }
+    }
+  ],
+  "configurations": [
+    {
+      "config_id": "none__get__form__none",
+      "mode": "none",
+      "shape": "GET/form",
+      "token_name": "-",
+      "token_setting": {
+        "server_mode": "none",
+        "hidden_field": false,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "NO_SERVER_PROTECTION",
+      "got": "NO_SERVER_PROTECTION",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "none__post__form__none",
+      "mode": "none",
+      "shape": "POST/form",
+      "token_name": "-",
+      "token_setting": {
+        "server_mode": "none",
+        "hidden_field": false,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "NO_SERVER_PROTECTION",
+      "got": "NO_SERVER_PROTECTION",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "none__post__json__none",
+      "mode": "none",
+      "shape": "POST/json",
+      "token_name": "-",
+      "token_setting": {
+        "server_mode": "none",
+        "hidden_field": false,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "NO_SERVER_PROTECTION",
+      "got": "NO_SERVER_PROTECTION",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "referer__get__form__none",
+      "mode": "referer",
+      "shape": "GET/form",
+      "token_name": "-",
+      "token_setting": {
+        "server_mode": "referer",
+        "hidden_field": false,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "HEADER_CHECK_ONLY",
+      "got": "HEADER_CHECK_ONLY",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "referer__post__form__none",
+      "mode": "referer",
+      "shape": "POST/form",
+      "token_name": "-",
+      "token_setting": {
+        "server_mode": "referer",
+        "hidden_field": false,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "HEADER_CHECK_ONLY",
+      "got": "HEADER_CHECK_ONLY",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "referer__post__json__none",
+      "mode": "referer",
+      "shape": "POST/json",
+      "token_name": "-",
+      "token_setting": {
+        "server_mode": "referer",
+        "hidden_field": false,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "HEADER_CHECK_ONLY",
+      "got": "HEADER_CHECK_ONLY",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__get__form__user_token",
+      "mode": "token",
+      "shape": "GET/form",
+      "token_name": "user_token",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "user_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__get__form__csrf",
+      "mode": "token",
+      "shape": "GET/form",
+      "token_name": "csrf",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "csrf",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__get__form__authenticity_token",
+      "mode": "token",
+      "shape": "GET/form",
+      "token_name": "authenticity_token",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "authenticity_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__get__form__k",
+      "mode": "token",
+      "shape": "GET/form",
+      "token_name": "k",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "k",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__post__form__user_token",
+      "mode": "token",
+      "shape": "POST/form",
+      "token_name": "user_token",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "user_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__post__form__csrf",
+      "mode": "token",
+      "shape": "POST/form",
+      "token_name": "csrf",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "csrf",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__post__form__authenticity_token",
+      "mode": "token",
+      "shape": "POST/form",
+      "token_name": "authenticity_token",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "authenticity_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__post__form__k",
+      "mode": "token",
+      "shape": "POST/form",
+      "token_name": "k",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "k",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__post__json__user_token",
+      "mode": "token",
+      "shape": "POST/json",
+      "token_name": "user_token",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "user_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__post__json__csrf",
+      "mode": "token",
+      "shape": "POST/json",
+      "token_name": "csrf",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "csrf",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__post__json__authenticity_token",
+      "mode": "token",
+      "shape": "POST/json",
+      "token_name": "authenticity_token",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "authenticity_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__post__json__k",
+      "mode": "token",
+      "shape": "POST/json",
+      "token_name": "k",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "k",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_ignored__get__form__user_token",
+      "mode": "token_ignored",
+      "shape": "GET/form",
+      "token_name": "user_token",
+      "token_setting": {
+        "server_mode": "token_ignored",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "user_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_ignored__get__form__csrf",
+      "mode": "token_ignored",
+      "shape": "GET/form",
+      "token_name": "csrf",
+      "token_setting": {
+        "server_mode": "token_ignored",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "csrf",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_ignored__get__form__authenticity_token",
+      "mode": "token_ignored",
+      "shape": "GET/form",
+      "token_name": "authenticity_token",
+      "token_setting": {
+        "server_mode": "token_ignored",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "authenticity_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_ignored__get__form__k",
+      "mode": "token_ignored",
+      "shape": "GET/form",
+      "token_name": "k",
+      "token_setting": {
+        "server_mode": "token_ignored",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "k",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_ignored__post__form__user_token",
+      "mode": "token_ignored",
+      "shape": "POST/form",
+      "token_name": "user_token",
+      "token_setting": {
+        "server_mode": "token_ignored",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "user_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_ignored__post__form__csrf",
+      "mode": "token_ignored",
+      "shape": "POST/form",
+      "token_name": "csrf",
+      "token_setting": {
+        "server_mode": "token_ignored",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "csrf",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_ignored__post__form__authenticity_token",
+      "mode": "token_ignored",
+      "shape": "POST/form",
+      "token_name": "authenticity_token",
+      "token_setting": {
+        "server_mode": "token_ignored",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "authenticity_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_ignored__post__form__k",
+      "mode": "token_ignored",
+      "shape": "POST/form",
+      "token_name": "k",
+      "token_setting": {
+        "server_mode": "token_ignored",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "k",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_ignored__post__json__user_token",
+      "mode": "token_ignored",
+      "shape": "POST/json",
+      "token_name": "user_token",
+      "token_setting": {
+        "server_mode": "token_ignored",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "user_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_ignored__post__json__csrf",
+      "mode": "token_ignored",
+      "shape": "POST/json",
+      "token_name": "csrf",
+      "token_setting": {
+        "server_mode": "token_ignored",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "csrf",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_ignored__post__json__authenticity_token",
+      "mode": "token_ignored",
+      "shape": "POST/json",
+      "token_name": "authenticity_token",
+      "token_setting": {
+        "server_mode": "token_ignored",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "authenticity_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_ignored__post__json__k",
+      "mode": "token_ignored",
+      "shape": "POST/json",
+      "token_name": "k",
+      "token_setting": {
+        "server_mode": "token_ignored",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "k",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_unbound__get__form__user_token",
+      "mode": "token_unbound",
+      "shape": "GET/form",
+      "token_name": "user_token",
+      "token_setting": {
+        "server_mode": "token_unbound",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "user_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_unbound__get__form__csrf",
+      "mode": "token_unbound",
+      "shape": "GET/form",
+      "token_name": "csrf",
+      "token_setting": {
+        "server_mode": "token_unbound",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "csrf",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_unbound__get__form__authenticity_token",
+      "mode": "token_unbound",
+      "shape": "GET/form",
+      "token_name": "authenticity_token",
+      "token_setting": {
+        "server_mode": "token_unbound",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "authenticity_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_unbound__get__form__k",
+      "mode": "token_unbound",
+      "shape": "GET/form",
+      "token_name": "k",
+      "token_setting": {
+        "server_mode": "token_unbound",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "k",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_unbound__post__form__user_token",
+      "mode": "token_unbound",
+      "shape": "POST/form",
+      "token_name": "user_token",
+      "token_setting": {
+        "server_mode": "token_unbound",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "user_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_unbound__post__form__csrf",
+      "mode": "token_unbound",
+      "shape": "POST/form",
+      "token_name": "csrf",
+      "token_setting": {
+        "server_mode": "token_unbound",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "csrf",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_unbound__post__form__authenticity_token",
+      "mode": "token_unbound",
+      "shape": "POST/form",
+      "token_name": "authenticity_token",
+      "token_setting": {
+        "server_mode": "token_unbound",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "authenticity_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_unbound__post__form__k",
+      "mode": "token_unbound",
+      "shape": "POST/form",
+      "token_name": "k",
+      "token_setting": {
+        "server_mode": "token_unbound",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "k",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_unbound__post__json__user_token",
+      "mode": "token_unbound",
+      "shape": "POST/json",
+      "token_name": "user_token",
+      "token_setting": {
+        "server_mode": "token_unbound",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "user_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_unbound__post__json__csrf",
+      "mode": "token_unbound",
+      "shape": "POST/json",
+      "token_name": "csrf",
+      "token_setting": {
+        "server_mode": "token_unbound",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "csrf",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_unbound__post__json__authenticity_token",
+      "mode": "token_unbound",
+      "shape": "POST/json",
+      "token_name": "authenticity_token",
+      "token_setting": {
+        "server_mode": "token_unbound",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "authenticity_token",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_unbound__post__json__k",
+      "mode": "token_unbound",
+      "shape": "POST/json",
+      "token_name": "k",
+      "token_setting": {
+        "server_mode": "token_unbound",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "k",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": false,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__get__form__x",
+      "mode": "token",
+      "shape": "GET/form",
+      "token_name": "x",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "x",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__post__form___t",
+      "mode": "token",
+      "shape": "POST/form",
+      "token_name": "_t",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": false,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "_t",
+      "detected_header": null,
+      "detection_evidence": "different_high_entropy_alice_bob_values",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__post__json__nonce",
+      "mode": "token",
+      "shape": "POST/json",
+      "token_name": "nonce",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": false,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "nonce",
+      "detected_header": null,
+      "detection_evidence": "parameter_name",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token__get__form__a1b2",
+      "mode": "token",
+      "shape": "GET/form",
+      "token_name": "a1b2",
+      "token_setting": {
+        "server_mode": "token",
+        "hidden_field": false,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "a1b2",
+      "detected_header": null,
+      "detection_evidence": "different_high_entropy_alice_bob_values",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "none__post__form__none__hidden_constant_field",
+      "mode": "none",
+      "shape": "POST/form",
+      "token_name": "-",
+      "token_setting": {
+        "server_mode": "none",
+        "hidden_field": true,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": "action",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "NO_SERVER_PROTECTION",
+      "got": "NO_SERVER_PROTECTION",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_static__post__form__x__static_shared_token",
+      "mode": "token_static",
+      "shape": "POST/form",
+      "token_name": "x",
+      "token_setting": {
+        "server_mode": "token_static",
+        "hidden_field": true,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": "x",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "WEAK_TOKEN",
+      "got": "WEAK_TOKEN",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "origin_absent_allow__post__form__none__origin_check_allows_absent",
+      "mode": "origin_absent_allow",
+      "shape": "POST/form",
+      "token_name": "-",
+      "token_setting": {
+        "server_mode": "origin_absent_allow",
+        "hidden_field": false,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "NO_SERVER_PROTECTION",
+      "got": "NO_SERVER_PROTECTION",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "referer_substring__post__form__none__referer_substring_bypass",
+      "mode": "referer_substring",
+      "shape": "POST/form",
+      "token_name": "-",
+      "token_setting": {
+        "server_mode": "referer_substring",
+        "hidden_field": false,
+        "alice_bob_values_differ": false,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "NO_SERVER_PROTECTION",
+      "got": "NO_SERVER_PROTECTION",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_rotating__post__form___rotate__per_request_rotating_token",
+      "mode": "token_rotating",
+      "shape": "POST/form",
+      "token_name": "_rotate",
+      "token_setting": {
+        "server_mode": "token_rotating",
+        "hidden_field": true,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": "_rotate",
+      "detected_header": null,
+      "detection_evidence": "hidden_field",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "custom_header__post__form__header_token__custom_header_token",
+      "mode": "custom_header",
+      "shape": "POST/form",
+      "token_name": "header_token",
+      "token_setting": {
+        "server_mode": "custom_header",
+        "hidden_field": false,
+        "alice_bob_values_differ": false,
+        "token_header": "X-CSRF-Token"
+      },
+      "detected": null,
+      "detected_header": "X-CSRF-Token",
+      "detection_evidence": "recognized_custom_header",
+      "expected": "TOKEN_PROTECTED",
+      "got": "TOKEN_PROTECTED",
+      "ok": true,
+      "is_new": true,
+      "outcome": "correct"
+    },
+    {
+      "config_id": "token_short__post__form__x__short_opaque_token",
+      "mode": "token_short",
+      "shape": "POST/form",
+      "token_name": "x",
+      "token_setting": {
+        "server_mode": "token_short",
+        "hidden_field": false,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "TOKEN_PROTECTED",
+      "got": "INCONCLUSIVE",
+      "ok": false,
+      "is_new": true,
+      "outcome": "inconclusive"
+    },
+    {
+      "config_id": "token_low_entropy__post__form__low__low_entropy_opaque_token",
+      "mode": "token_low_entropy",
+      "shape": "POST/form",
+      "token_name": "low",
+      "token_setting": {
+        "server_mode": "token_low_entropy",
+        "hidden_field": false,
+        "alice_bob_values_differ": true,
+        "token_header": null
+      },
+      "detected": null,
+      "detected_header": null,
+      "detection_evidence": "none",
+      "expected": "TOKEN_PROTECTED",
+      "got": "INCONCLUSIVE",
+      "ok": false,
+      "is_new": true,
+      "outcome": "inconclusive"
+    }
+  ]
+}

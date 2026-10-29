@@ -1,0 +1,1048 @@
+{
+  "experiment": "CSRFHunter component ablation",
+  "threshold": 0.24,
+  "ground_truth": {
+    "testbed_file": "testbed/ground_truth.csv",
+    "testbed_labels_regenerated": false,
+    "testbed_cases": 54,
+    "post_hoc_corrections": [
+      {
+        "change": "Replaced dvwa_password_change_page with dvwa_password_change",
+        "reason": "The former 0.036 score was a page view, not a state-changing request. The replacement uses the captured state-changing GET scored 0.296.",
+        "expected_label_changed": false
+      },
+      {
+        "change": "Expanded generic sensitive-parameter substring hints",
+        "reason": "Added pw, pwd, pass, passwd, and secret as requested."
+      },
+      {
+        "change": "Represented unsupported bWAPP secret replay as INCONCLUSIVE",
+        "reason": "No adapter/state oracle exists for the action."
+      }
+    ],
+    "real_app_cases": [
+      {
+        "case_id": "dvwa_password_change",
+        "app": "DVWA",
+        "known_vulnerable": true,
+        "score": 0.296,
+        "note": "Post-hoc correction: uses the captured state-changing GET (score 0.296), not the earlier page-view score (0.036). Parameter values are redacted.",
+        "parameter_names": [
+          "Change",
+          "password_conf",
+          "password_new"
+        ]
+      },
+      {
+        "case_id": "bwapp_password_change",
+        "app": "bWAPP",
+        "known_vulnerable": true,
+        "score": 0.402,
+        "note": null,
+        "parameter_names": [
+          "action",
+          "password_conf",
+          "password_new"
+        ]
+      },
+      {
+        "case_id": "bwapp_secret_change",
+        "app": "bWAPP",
+        "known_vulnerable": true,
+        "score": 0.734,
+        "note": "The current scanner has no secret-change adapter/oracle.",
+        "parameter_names": [
+          "action",
+          "login",
+          "secret"
+        ]
+      },
+      {
+        "case_id": "bwapp_transfer",
+        "app": "bWAPP",
+        "known_vulnerable": true,
+        "score": 0.105,
+        "note": null,
+        "parameter_names": [
+          "account",
+          "action",
+          "amount"
+        ]
+      }
+    ],
+    "vulnerable_verdict_mapping": [
+      "NO_SERVER_PROTECTION",
+      "WEAK_TOKEN"
+    ],
+    "non_vulnerable_verdict_mapping": [
+      "HEADER_CHECK_ONLY",
+      "TOKEN_PROTECTED"
+    ],
+    "inconclusive_is_separate": true
+  },
+  "stages": [
+    {
+      "stage": "ml_only",
+      "requests_flagged_for_audit": 47,
+      "true_vulnerabilities_found": 29,
+      "false_positives": 18,
+      "missed_vulnerabilities": 6,
+      "http_requests_sent": 0,
+      "runtime_seconds": 0.11312,
+      "vulnerability_recall": 0.8285714285714286,
+      "inconclusive": 0,
+      "unresolved_requests": 0,
+      "by_scope": {
+        "testbed": {
+          "requests_flagged_for_audit": 44,
+          "true_vulnerabilities_found": 26,
+          "false_positives": 18,
+          "missed_vulnerabilities": 5,
+          "http_requests_sent": 0,
+          "unresolved_requests": 0,
+          "inconclusive": 0
+        },
+        "real_apps": {
+          "requests_flagged_for_audit": 3,
+          "true_vulnerabilities_found": 3,
+          "false_positives": 0,
+          "missed_vulnerabilities": 1,
+          "http_requests_sent": 0,
+          "unresolved_requests": 0,
+          "inconclusive": 0
+        }
+      },
+      "finding_semantics": "Screening-only row: ground-truth-positive candidates surfaced; no replay is run.",
+      "label": "ML only (0.24)"
+    },
+    {
+      "stage": "ml_override",
+      "requests_flagged_for_audit": 58,
+      "true_vulnerabilities_found": 35,
+      "false_positives": 23,
+      "missed_vulnerabilities": 0,
+      "http_requests_sent": 0,
+      "runtime_seconds": 0.001991,
+      "vulnerability_recall": 1.0,
+      "inconclusive": 0,
+      "unresolved_requests": 0,
+      "by_scope": {
+        "testbed": {
+          "requests_flagged_for_audit": 54,
+          "true_vulnerabilities_found": 31,
+          "false_positives": 23,
+          "missed_vulnerabilities": 0,
+          "http_requests_sent": 0,
+          "unresolved_requests": 0,
+          "inconclusive": 0
+        },
+        "real_apps": {
+          "requests_flagged_for_audit": 4,
+          "true_vulnerabilities_found": 4,
+          "false_positives": 0,
+          "missed_vulnerabilities": 0,
+          "http_requests_sent": 0,
+          "unresolved_requests": 0,
+          "inconclusive": 0
+        }
+      },
+      "finding_semantics": "Screening-only row: ground-truth-positive candidates surfaced; no replay is run.",
+      "label": "ML + override"
+    },
+    {
+      "stage": "replay_everything",
+      "requests_flagged_for_audit": 58,
+      "true_vulnerabilities_found": 34,
+      "false_positives": 0,
+      "missed_vulnerabilities": 1,
+      "http_requests_sent": 2423,
+      "runtime_seconds": 12.190972,
+      "vulnerability_recall": 0.9714285714285714,
+      "inconclusive": 3,
+      "unresolved_requests": 0,
+      "by_scope": {
+        "testbed": {
+          "requests_flagged_for_audit": 54,
+          "true_vulnerabilities_found": 31,
+          "false_positives": 0,
+          "missed_vulnerabilities": 0,
+          "http_requests_sent": 2278,
+          "unresolved_requests": 0,
+          "inconclusive": 2
+        },
+        "real_apps": {
+          "requests_flagged_for_audit": 4,
+          "true_vulnerabilities_found": 3,
+          "false_positives": 0,
+          "missed_vulnerabilities": 1,
+          "http_requests_sent": 145,
+          "unresolved_requests": 0,
+          "inconclusive": 1
+        }
+      },
+      "finding_semantics": "Replay-backed findings: NO_SERVER_PROTECTION and WEAK_TOKEN count as vulnerable. HEADER_CHECK_ONLY and TOKEN_PROTECTED do not. Missing state oracles are represented as INCONCLUSIVE; inconclusive and any unresolved cases count as missed when ground truth is vulnerable.",
+      "label": "Replay everything"
+    },
+    {
+      "stage": "full_system",
+      "requests_flagged_for_audit": 58,
+      "true_vulnerabilities_found": 34,
+      "false_positives": 0,
+      "missed_vulnerabilities": 1,
+      "http_requests_sent": 2481,
+      "runtime_seconds": 14.084359,
+      "vulnerability_recall": 0.9714285714285714,
+      "inconclusive": 3,
+      "unresolved_requests": 0,
+      "by_scope": {
+        "testbed": {
+          "requests_flagged_for_audit": 54,
+          "true_vulnerabilities_found": 31,
+          "false_positives": 0,
+          "missed_vulnerabilities": 0,
+          "http_requests_sent": 2332,
+          "unresolved_requests": 0,
+          "inconclusive": 2
+        },
+        "real_apps": {
+          "requests_flagged_for_audit": 4,
+          "true_vulnerabilities_found": 3,
+          "false_positives": 0,
+          "missed_vulnerabilities": 1,
+          "http_requests_sent": 149,
+          "unresolved_requests": 0,
+          "inconclusive": 1
+        }
+      },
+      "finding_semantics": "Replay-backed findings: NO_SERVER_PROTECTION and WEAK_TOKEN count as vulnerable. HEADER_CHECK_ONLY and TOKEN_PROTECTED do not. Missing state oracles are represented as INCONCLUSIVE; inconclusive and any unresolved cases count as missed when ground truth is vulnerable.",
+      "label": "Full system (ML + override + replay + policy audit)"
+    }
+  ],
+  "derived": {
+    "ml_only_flagged_percent_of_all": 18.965517241379317,
+    "ml_only_recall": 0.8285714285714286,
+    "ml_override_recall": 1.0,
+    "full_system_recall": 0.9714285714285714,
+    "override_additional_candidates": 11,
+    "override_additional_vulnerabilities": 6,
+    "full_system_http_delta_percent": 2.3937267849772903,
+    "ground_truth_vulnerabilities": 35,
+    "ground_truth_cases": 58
+  },
+  "candidates": [
+    {
+      "case_id": "none__get__form__none",
+      "scope": "testbed",
+      "expected": "NO_SERVER_PROTECTION",
+      "known_vulnerable": true,
+      "score": 0.129206,
+      "ml_flagged": false,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "NO_SERVER_PROTECTION",
+      "note": null
+    },
+    {
+      "case_id": "none__post__form__none",
+      "scope": "testbed",
+      "expected": "NO_SERVER_PROTECTION",
+      "known_vulnerable": true,
+      "score": 0.834749,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "NO_SERVER_PROTECTION",
+      "note": null
+    },
+    {
+      "case_id": "none__post__json__none",
+      "scope": "testbed",
+      "expected": "NO_SERVER_PROTECTION",
+      "known_vulnerable": true,
+      "score": 0.834749,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "NO_SERVER_PROTECTION",
+      "note": null
+    },
+    {
+      "case_id": "referer__get__form__none",
+      "scope": "testbed",
+      "expected": "HEADER_CHECK_ONLY",
+      "known_vulnerable": false,
+      "score": 0.129206,
+      "ml_flagged": false,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "HEADER_CHECK_ONLY",
+      "note": null
+    },
+    {
+      "case_id": "referer__post__form__none",
+      "scope": "testbed",
+      "expected": "HEADER_CHECK_ONLY",
+      "known_vulnerable": false,
+      "score": 0.834749,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "HEADER_CHECK_ONLY",
+      "note": null
+    },
+    {
+      "case_id": "referer__post__json__none",
+      "scope": "testbed",
+      "expected": "HEADER_CHECK_ONLY",
+      "known_vulnerable": false,
+      "score": 0.834749,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "HEADER_CHECK_ONLY",
+      "note": null
+    },
+    {
+      "case_id": "token__get__form__user_token",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.529547,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "token__get__form__csrf",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.209592,
+      "ml_flagged": false,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "token__get__form__authenticity_token",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.447972,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "token__get__form__k",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.140873,
+      "ml_flagged": false,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "token__post__form__user_token",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.992144,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "token__post__form__csrf",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.934857,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "token__post__form__authenticity_token",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.98882,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "token__post__form__k",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.898725,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "token__post__json__user_token",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.992144,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "token__post__json__csrf",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.934857,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "token__post__json__authenticity_token",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.98882,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "token__post__json__k",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.898725,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "token_ignored__get__form__user_token",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.529547,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_ignored__get__form__csrf",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.209592,
+      "ml_flagged": false,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_ignored__get__form__authenticity_token",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.447972,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_ignored__get__form__k",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.140873,
+      "ml_flagged": false,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_ignored__post__form__user_token",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.992144,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_ignored__post__form__csrf",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.934857,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_ignored__post__form__authenticity_token",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.98882,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_ignored__post__form__k",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.898725,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_ignored__post__json__user_token",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.992144,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_ignored__post__json__csrf",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.934857,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_ignored__post__json__authenticity_token",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.98882,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_ignored__post__json__k",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.898725,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_unbound__get__form__user_token",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.529547,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_unbound__get__form__csrf",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.209592,
+      "ml_flagged": false,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_unbound__get__form__authenticity_token",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.447972,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_unbound__get__form__k",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.140873,
+      "ml_flagged": false,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_unbound__post__form__user_token",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.992144,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_unbound__post__form__csrf",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.934857,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_unbound__post__form__authenticity_token",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.98882,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_unbound__post__form__k",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.898725,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_unbound__post__json__user_token",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.992144,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_unbound__post__json__csrf",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.934857,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_unbound__post__json__authenticity_token",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.98882,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token_unbound__post__json__k",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.898725,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "token__get__form__x",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.140873,
+      "ml_flagged": false,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "token__post__form___t",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.92269,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "token__post__json__nonce",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.934857,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "token__get__form__a1b2",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.209592,
+      "ml_flagged": false,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "none__post__form__none__hidden_constant_field",
+      "scope": "testbed",
+      "expected": "NO_SERVER_PROTECTION",
+      "known_vulnerable": true,
+      "score": 0.871621,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "NO_SERVER_PROTECTION",
+      "note": null
+    },
+    {
+      "case_id": "token_static__post__form__x__static_shared_token",
+      "scope": "testbed",
+      "expected": "WEAK_TOKEN",
+      "known_vulnerable": true,
+      "score": 0.96857,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "WEAK_TOKEN",
+      "note": null
+    },
+    {
+      "case_id": "origin_absent_allow__post__form__none__origin_check_allows_absent",
+      "scope": "testbed",
+      "expected": "NO_SERVER_PROTECTION",
+      "known_vulnerable": true,
+      "score": 0.834749,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "NO_SERVER_PROTECTION",
+      "note": null
+    },
+    {
+      "case_id": "referer_substring__post__form__none__referer_substring_bypass",
+      "scope": "testbed",
+      "expected": "NO_SERVER_PROTECTION",
+      "known_vulnerable": true,
+      "score": 0.834749,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "NO_SERVER_PROTECTION",
+      "note": null
+    },
+    {
+      "case_id": "token_rotating__post__form___rotate__per_request_rotating_token",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.934857,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "custom_header__post__form__header_token__custom_header_token",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.834749,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "TOKEN_PROTECTED",
+      "note": null
+    },
+    {
+      "case_id": "token_short__post__form__x__short_opaque_token",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.939717,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "INCONCLUSIVE",
+      "note": null
+    },
+    {
+      "case_id": "token_low_entropy__post__form__low__low_entropy_opaque_token",
+      "scope": "testbed",
+      "expected": "TOKEN_PROTECTED",
+      "known_vulnerable": false,
+      "score": 0.939717,
+      "ml_flagged": true,
+      "override_hints": [
+        "pw"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "INCONCLUSIVE",
+      "note": null
+    },
+    {
+      "case_id": "dvwa_password_change",
+      "scope": "real_apps",
+      "expected": "HAND_LABELLED_VULNERABLE",
+      "known_vulnerable": true,
+      "score": 0.296,
+      "ml_flagged": true,
+      "override_hints": [
+        "pass",
+        "password"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "NO_SERVER_PROTECTION",
+      "note": "Post-hoc correction: uses the captured state-changing GET (score 0.296), not the earlier page-view score (0.036). Parameter values are redacted."
+    },
+    {
+      "case_id": "bwapp_password_change",
+      "scope": "real_apps",
+      "expected": "HAND_LABELLED_VULNERABLE",
+      "known_vulnerable": true,
+      "score": 0.402,
+      "ml_flagged": true,
+      "override_hints": [
+        "pass",
+        "password"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "NO_SERVER_PROTECTION",
+      "note": null
+    },
+    {
+      "case_id": "bwapp_secret_change",
+      "scope": "real_apps",
+      "expected": "HAND_LABELLED_VULNERABLE",
+      "known_vulnerable": true,
+      "score": 0.734,
+      "ml_flagged": true,
+      "override_hints": [
+        "secret"
+      ],
+      "has_replay_oracle": false,
+      "replay_verdict": "INCONCLUSIVE",
+      "note": "The current scanner has no secret-change adapter/oracle."
+    },
+    {
+      "case_id": "bwapp_transfer",
+      "scope": "real_apps",
+      "expected": "HAND_LABELLED_VULNERABLE",
+      "known_vulnerable": true,
+      "score": 0.105,
+      "ml_flagged": false,
+      "override_hints": [
+        "amount"
+      ],
+      "has_replay_oracle": true,
+      "replay_verdict": "NO_SERVER_PROTECTION",
+      "note": null
+    }
+  ]
+}

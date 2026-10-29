@@ -1,0 +1,95 @@
+{
+    "test":  "scanner/evaluate_testbed.py",
+    "configuration_count":  42,
+    "current_summary":  {
+                            "correct":  33,
+                            "differently_labelled":  3,
+                            "inconclusive":  6
+                        },
+    "previous_summary":  {
+                             "correct":  33,
+                             "source":  "README (1).md historical testbed summary",
+                             "differently_labelled":  3,
+                             "inconclusive":  6
+                         },
+    "comparison":  {
+                       "correct_delta":  0,
+                       "differently_labelled_delta":  0,
+                       "inconclusive_delta":  0
+                   },
+    "stdout":  "42 configurations\n\n  correct       33\n  inconclusive  6\n  WRONG         3\n\n  recognisable token names (or no token): 33/33 correct\n  opaque token name \u0027k\u0027:                   0/9 correct\n\n  inconclusive mode=token          shape=GET/form   token_name=k    detected=None got=INCONCLUSIVE\n\n  inconclusive mode=token          shape=POST/form  token_name=k    detected=None got=INCONCLUSIVE\n\n  inconclusive mode=token          shape=POST/json  token_name=k    detected=None got=INCONCLUSIVE\n\n  WRONG        mode=token_ignored  shape=GET/form   token_name=k    detected=None got=NO_SERVER_PROTECTION\n\n  WRONG        mode=token_ignored  shape=POST/form  token_name=k    detected=None got=NO_SERVER_PROTECTION\n\n  WRONG        mode=token_ignored  shape=POST/json  token_name=k    detected=None got=NO_SERVER_PROTECTION\n\n  inconclusive mode=token_unbound  shape=GET/form   token_name=k    detected=None got=INCONCLUSIVE\n\n  inconclusive mode=token_unbound  shape=POST/form  token_name=k    detected=None got=INCONCLUSIVE\n\n  inconclusive mode=token_unbound  shape=POST/json  token_name=k    detected=None got=INCONCLUSIVE",
+    "nonpassing_configurations":  [
+                                      {
+                                          "token_name":  "k",
+                                          "outcome":  "inconclusive",
+                                          "shape":  "GET/form",
+                                          "got":  "INCONCLUSIVE",
+                                          "detected_token":  "None",
+                                          "mode":  "token"
+                                      },
+                                      {
+                                          "token_name":  "k",
+                                          "outcome":  "inconclusive",
+                                          "shape":  "POST/form",
+                                          "got":  "INCONCLUSIVE",
+                                          "detected_token":  "None",
+                                          "mode":  "token"
+                                      },
+                                      {
+                                          "token_name":  "k",
+                                          "outcome":  "inconclusive",
+                                          "shape":  "POST/json",
+                                          "got":  "INCONCLUSIVE",
+                                          "detected_token":  "None",
+                                          "mode":  "token"
+                                      },
+                                      {
+                                          "token_name":  "k",
+                                          "outcome":  "WRONG",
+                                          "shape":  "GET/form",
+                                          "got":  "NO_SERVER_PROTECTION",
+                                          "detected_token":  "None",
+                                          "mode":  "token_ignored"
+                                      },
+                                      {
+                                          "token_name":  "k",
+                                          "outcome":  "WRONG",
+                                          "shape":  "POST/form",
+                                          "got":  "NO_SERVER_PROTECTION",
+                                          "detected_token":  "None",
+                                          "mode":  "token_ignored"
+                                      },
+                                      {
+                                          "token_name":  "k",
+                                          "outcome":  "WRONG",
+                                          "shape":  "POST/json",
+                                          "got":  "NO_SERVER_PROTECTION",
+                                          "detected_token":  "None",
+                                          "mode":  "token_ignored"
+                                      },
+                                      {
+                                          "token_name":  "k",
+                                          "outcome":  "inconclusive",
+                                          "shape":  "GET/form",
+                                          "got":  "INCONCLUSIVE",
+                                          "detected_token":  "None",
+                                          "mode":  "token_unbound"
+                                      },
+                                      {
+                                          "token_name":  "k",
+                                          "outcome":  "inconclusive",
+                                          "shape":  "POST/form",
+                                          "got":  "INCONCLUSIVE",
+                                          "detected_token":  "None",
+                                          "mode":  "token_unbound"
+                                      },
+                                      {
+                                          "token_name":  "k",
+                                          "outcome":  "inconclusive",
+                                          "shape":  "POST/json",
+                                          "got":  "INCONCLUSIVE",
+                                          "detected_token":  "None",
+                                          "mode":  "token_unbound"
+                                      }
+                                  ]
+}
