@@ -50,7 +50,7 @@ class BwappApp:
     def replay_state_changed(self, session, target, baseline):
         desired_password = target.params.get("password_new")
         if not desired_password or baseline is not False:
-            return False
+            return None
         return self._login(self.user, desired_password)[1]
 
     def change_params(self, pw):
@@ -119,7 +119,9 @@ class BwappTransfer(BwappApp):
         return self.balance(session)
 
     def replay_state_changed(self, session, target, baseline):
-        return baseline is not None and self.balance(session) < baseline
+        if baseline is None:
+            return None
+        return self.balance(session) < baseline
 
     def restored(self):
         return True

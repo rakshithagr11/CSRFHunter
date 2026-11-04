@@ -327,12 +327,25 @@ def audit_dual_account_replay(candidate_request, alice_state_path, bob_state_pat
             response = request_session.get(url, params=params, timeout=5, allow_redirects=False)
 
         if app is None:
-            state_changed = None
+            oracle_result = None
         elif target is not None and hasattr(app, "replay_state_changed"):
-            state_changed = app.replay_state_changed(request_session, target, baseline)
+            oracle_result = app.replay_state_changed(request_session, target, baseline)
         else:
-            state_changed = app.state_changed()
+            oracle_result = app.state_changed()
+        if isinstance(oracle_result, dict):
+            state_changed = oracle_result.get("alice_state_changed")
+            session_user_state_changed = oracle_result.get("session_user_state_changed")
+        else:
+            state_changed = oracle_result
+            session_user_state_changed = None
         accepted = state_changed is True
+        identity_note = getattr(app, "dual_account_identity_note", None)
+        evidence = {
+            "alice_state_changed": state_changed,
+            "session_user_state_changed": session_user_state_changed,
+        }
+        if identity_note:
+            evidence["identity_note"] = identity_note
         if accepted:
             result = {
                 "cross_account_accepted": True,
@@ -340,6 +353,7 @@ def audit_dual_account_replay(candidate_request, alice_state_path, bob_state_pat
                 "response_length": len(response.content),
                 "state_changed": True,
                 "verdict": "CROSS_ACCOUNT_EXECUTABLE",
+                **evidence,
             }
         else:
             result = {
@@ -348,6 +362,7 @@ def audit_dual_account_replay(candidate_request, alice_state_path, bob_state_pat
                 "response_length": len(response.content),
                 "state_changed": state_changed,
                 "verdict": "USER_ISOLATED" if state_changed is not None else "INCONCLUSIVE",
+                **evidence,
             }
         _log_replay("cross-account replay", request, response, result["verdict"], state_changed)
         return result

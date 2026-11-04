@@ -117,6 +117,15 @@ python scanner/run_dvwa_audit.py
 python scanner/cross_site_test.py
 ```
 
+Fixed: the DVWA dual-account stage uses `admin` for Alice and `gordonb` for Bob,
+with an assertion that their usernames differ. The report checks both Alice's
+state and whether the replay changed Bob's password. The state files are
+ignored by Git. bWAPP dual-account auditing is not set up; its password oracle
+does not yet verify the replay-session user's state.
+Historical replay verdicts are labeled as cross-session results; they do not
+prove that a request changed another account unless the account identities
+were independently verified.
+
 **4. bWAPP**
 
 ```

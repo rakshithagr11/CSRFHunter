@@ -33,6 +33,9 @@ def _set_level(s, level):
 class DvwaApp:
     def __init__(self, level):
         self.level = level
+        self.dual_account_identity_note = (
+            f"Alice (victim)={USER}; Bob (replay session)={BOB}"
+        )
     def login(self, user):
         s, ok = _login(USER if user == "alice" else BOB, PW if user == "alice" else BOB_PW)
         assert ok, "login failed"
@@ -46,20 +49,37 @@ class DvwaApp:
         return _login(USER, NEW_PW)[1]
     def replay_state_before(self, session, target):
         desired_password = target.params.get("password_new")
-        return _login(USER, desired_password)[1] if desired_password else None
+        if not desired_password:
+            return {"alice": None, "session_user": None}
+        return {
+            "alice": _login(USER, desired_password)[1],
+            "session_user": _login(BOB, desired_password)[1],
+        }
     def replay_state_changed(self, session, target, baseline):
         desired_password = target.params.get("password_new")
-        if not desired_password or baseline is not False:
-            return False
-        return _login(USER, desired_password)[1]
+        if not desired_password or not isinstance(baseline, dict):
+            return {"alice_state_changed": None, "session_user_state_changed": None}
+        alice_baseline = baseline.get("alice")
+        session_user_baseline = baseline.get("session_user")
+        return {
+            "alice_state_changed": (
+                _login(USER, desired_password)[1] if alice_baseline is False else None
+            ),
+            "session_user_state_changed": (
+                _login(BOB, desired_password)[1]
+                if session_user_baseline is False else None
+            ),
+        }
     def reset(self):
-        if _login(USER, PW)[1]:
-            return
-        s, ok = _login(USER, NEW_PW)
-        if ok:
-            _set_level(s, "low")
-            s.get(APP + CSRF, allow_redirects=False, headers=SAME,
-                  params={"password_new": PW, "password_conf": PW, "Change": "Change"})
+        for username, password in ((USER, PW), (BOB, BOB_PW)):
+            if _login(username, password)[1]:
+                continue
+            s, ok = _login(username, NEW_PW)
+            if ok:
+                _set_level(s, "low")
+                s.get(APP + CSRF, allow_redirects=False, headers=SAME,
+                      params={"password_new": password, "password_conf": password,
+                              "Change": "Change"})
 
 def password_ok():
     return _login(USER, PW)[1]

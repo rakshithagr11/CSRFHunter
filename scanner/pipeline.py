@@ -192,6 +192,14 @@ def run(capture_path, model_path, meta_path, resolver, out_dir, threshold=None,
                 why=res["why"],
                 tests=res["results"],
                 dual_account_verdict=dual_res.get("verdict"),
+                dual_account_scope="cross-session replay",
+                dual_account_alice_state_changed=dual_res.get("alice_state_changed"),
+                dual_account_session_user_state_changed=dual_res.get(
+                    "session_user_state_changed"
+                ),
+                dual_account_identity_note=dual_res.get(
+                    "identity_note", "Account identities not independently verified"
+                ),
                 policy_verdict=policy_res.get("verdict"),
                 browser_prediction=exploit_note(res["verdict"], it["method"], sess["samesite"])
             )
@@ -208,11 +216,25 @@ def to_html(r):
         tests = "".join(f"<li>{e(k)}: {'accepted' if v else 'rejected'}</li>"
                         for k, v in f.get("tests", {}).items())
         dual_account = e(f.get("dual_account_verdict", "NOT_RUN"))
+        dual_scope = e(f.get("dual_account_scope", ""))
+        dual_identity = e(f.get(
+            "dual_account_identity_note", "Account identities not independently verified"
+        ))
+        alice_changed = f.get("dual_account_alice_state_changed")
+        session_user_changed = f.get("dual_account_session_user_state_changed")
+        alice_changed = "yes" if alice_changed is True else "no" if alice_changed is False else "unknown"
+        session_user_changed = (
+            "yes" if session_user_changed is True
+            else "no" if session_user_changed is False else "unknown"
+        )
         policy = e(f.get("policy_verdict", "NOT_RUN"))
         rows += (f"<tr><td>{e(f['method'])}</td><td>{e(f['url'])}<br><small>"
                  f"{e(', '.join(f'{k}={v}' for k, v in f['params'].items()))}</small></td>"
                  f"<td>{f['probability']}<br><small>{'flagged' if f.get('classifier_flagged', True) else '<b>NOT flagged by the classifier</b>, audited anyway'}</small></td><td><b>{e(f['verdict'])}</b><br>{e(f['why'])}</td>"
-                 f"<td>{dual_account}</td><td>{policy}</td>"
+                 f"<td>{dual_account}<br><small>{dual_scope}<br>{dual_identity}<br>"
+                 f"Alice state changed: {alice_changed}<br>"
+                 f"Replay-session user changed: {session_user_changed}</small></td>"
+                 f"<td>{policy}</td>"
                  f"<td><ul>{tests}</ul>{e(f.get('browser_prediction', ''))}</td></tr>")
     s = r["session_cookie"]
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>CSRFHunter report</title>
@@ -222,7 +244,7 @@ td,th{{border:1px solid #888;padding:6px 10px;vertical-align:top;text-align:left
 {r['unique_requests']} unique requests, {r['flagged_by_classifier']} flagged by the classifier; {len(r['findings'])} requests are listed below{' (including requests audited although the classifier did not flag them)' if len(r['findings']) > r['flagged_by_classifier'] else ''}.</p>
 <p>Session cookie <b>{e(str(s['name']))}</b>: SameSite={e('not set' if s['samesite'] is None else s['samesite'])},
 Secure={s['secure']}, HttpOnly={s['httponly']}. (From the raw Set-Cookie header.)</p>
-<table><tr><th>Method</th><th>Request</th><th>Classifier probability</th><th>CSRF verdict</th><th>Dual-account verdict</th><th>Policy verdict</th><th>Evidence</th></tr>{rows}</table>
+<table><tr><th>Method</th><th>Request</th><th>Classifier probability</th><th>CSRF verdict</th><th>Dual-account / cross-session verdict</th><th>Policy verdict</th><th>Evidence</th></tr>{rows}</table>
 <p><small>Browser predictions are predictions; confirm in a real browser.
 Parameter values for names containing pass/token/secret are hidden.</small></p></body></html>"""
 

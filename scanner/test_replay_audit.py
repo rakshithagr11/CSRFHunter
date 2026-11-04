@@ -6,6 +6,8 @@ from unittest.mock import patch
 
 import audit
 from audit import Target, audit_dual_account_replay, audit_target
+from bwapp_app import BwappTransfer
+from dvwa_app import DvwaApp
 
 
 class FakeResponse:
@@ -141,6 +143,100 @@ class ReplayAuditTests(unittest.TestCase):
 
         self.assertEqual(result["verdict"], "INCONCLUSIVE")
         self.assertFalse(result["cross_account_accepted"])
+
+    def test_dvwa_replay_oracle_requires_a_known_unchanged_alice_baseline(self):
+        app = DvwaApp("low")
+        target = Target(
+            name="test password change",
+            method="GET",
+            url="http://example.test/change",
+            params={"password_new": "Changed#1"},
+            same_origin="http://example.test",
+            same_referer="http://example.test/form",
+        )
+        with patch("dvwa_app._login", return_value=(None, True)) as login:
+            self.assertEqual(
+                app.replay_state_changed(None, target, None),
+                {"alice_state_changed": None, "session_user_state_changed": None},
+            )
+            self.assertEqual(
+                app.replay_state_changed(
+                    None, target, {"alice": True, "session_user": True}
+                ),
+                {"alice_state_changed": None, "session_user_state_changed": None},
+            )
+            login.assert_not_called()
+
+    def test_dvwa_replay_oracle_checks_alice_and_bobs_account_state(self):
+        app = DvwaApp("low")
+        target = Target(
+            name="test password change",
+            method="GET",
+            url="http://example.test/change",
+            params={"password_new": "Changed#1"},
+            same_origin="http://example.test",
+            same_referer="http://example.test/form",
+        )
+        passwords = {"admin": "password", "gordonb": "abc123"}
+
+        def fake_login(username, password):
+            return None, passwords[username] == password
+
+        with patch("dvwa_app._login", side_effect=fake_login):
+            baseline = app.replay_state_before(None, target)
+            passwords["gordonb"] = "Changed#1"
+            changed = app.replay_state_changed(None, target, baseline)
+
+        self.assertEqual(
+            baseline, {"alice": False, "session_user": False}
+        )
+        self.assertEqual(
+            changed,
+            {"alice_state_changed": False, "session_user_state_changed": True},
+        )
+
+    def test_cross_session_verdict_includes_session_owner_effect(self):
+        bob_path = Path(self.temp_dir.name) / "bob.json"
+        bob_path.write_text(json.dumps({"cookies": [{"name": "sid", "value": "bob"}]}),
+                            encoding="utf-8")
+        app = DvwaApp("low")
+        target = Target(
+            name="test password change",
+            method="POST",
+            url="http://example.test/change",
+            params={"password_new": "Changed#1"},
+            same_origin="http://example.test",
+            same_referer="http://example.test/form",
+        )
+        passwords = {"admin": "password", "gordonb": "abc123"}
+        session = FakeSession()
+        session.post = lambda *args, **kwargs: (
+            passwords.__setitem__("gordonb", "Changed#1") or FakeResponse()
+        )
+
+        def fake_login(username, password):
+            return None, passwords[username] == password
+
+        with patch("dvwa_app._login", side_effect=fake_login), \
+                patch.object(app, "reset"), \
+                patch.object(audit.requests, "Session", return_value=session):
+            result = audit_dual_account_replay(
+                {"method": "POST", "url": target.url}, "alice.json", bob_path,
+                app=app, target=target,
+            )
+
+        self.assertEqual(result["verdict"], "USER_ISOLATED")
+        self.assertFalse(result["alice_state_changed"])
+        self.assertTrue(result["session_user_state_changed"])
+        self.assertEqual(
+            result["identity_note"], "Alice (victim)=admin; Bob (replay session)=gordonb"
+        )
+
+    def test_bwapp_transfer_oracle_preserves_unknown_baseline(self):
+        app = BwappTransfer.__new__(BwappTransfer)
+        with patch.object(app, "balance", return_value=900):
+            self.assertIsNone(app.replay_state_changed(None, None, None))
+            self.assertTrue(app.replay_state_changed(None, None, 1000))
 
 
 if __name__ == "__main__":
