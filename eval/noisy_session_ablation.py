@@ -32,6 +32,13 @@ DEFAULT_MARKDOWN = ROOT / "results" / "noisy_session_ablation.md"
 VULNERABLE_VERDICTS = {"NO_SERVER_PROTECTION", "WEAK_TOKEN"}
 
 
+def display_path(path):
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.name
+
+
 def parse_params(request):
     parts = urlsplit(request["url"])
     params = parse_qs(parts.query, keep_blank_values=True)
@@ -160,7 +167,7 @@ def read_labels(path, cases):
     for case in cases:
         case.update(labels[(case["app"], case["request_id"])])
     if not any(case["csrf_vulnerable"] for case in cases):
-        raise ValueError("At least one independently hand-labeled vulnerable request is required.")
+        raise ValueError("At least one hand-labeled vulnerable request is required.")
     return cases
 
 
@@ -176,21 +183,6 @@ def score_cases(cases, model):
         )
 
 
-def safe_policy_probe(adapter, method, url):
-    session = adapter.login("alice")
-    return session.request(
-        method,
-        url,
-        data={} if method not in ("GET", "HEAD") else None,
-        headers={
-            "Origin": "http://evil.test",
-            "Referer": "http://evil.test/attack.html",
-        },
-        allow_redirects=False,
-        timeout=5,
-    )
-
-
 def selected(case, stage):
     if stage == "ml_only":
         return case["ml_flagged"]
@@ -203,13 +195,13 @@ def run_stage(stage, cases, resolvers, request_counter):
     start = time.perf_counter()
     selected_cases = [case for case in cases if selected(case, stage)]
     positives = sum(case["csrf_vulnerable"] for case in cases)
-    found = false_positives = inconclusive = policy_probes = 0
+    found = false_positives = inconclusive = policy_assessments = 0
 
     for case in cases:
         case.setdefault("stage_results", {})[stage] = {
             "selected": selected(case, stage),
             "replay_verdict": None,
-            "policy_probe_rejected": None,
+            "policy_verdict": None,
         }
 
     for case in selected_cases:
@@ -244,9 +236,14 @@ def run_stage(stage, cases, resolvers, request_counter):
                 false_positives += 1
 
         if stage == "full_system":
-            response = safe_policy_probe(adapter, case["method"], target.url)
-            result_row["policy_probe_rejected"] = response.status_code in (400, 403)
-            policy_probes += 1
+            policy = audit_module.audit_security_policies(
+                case, None, replay, target
+            )
+            result_row["policy_verdict"] = policy["verdict"]
+            result_row["policy_token_present"] = policy["token_present"]
+            result_row["policy_token_enforced"] = policy["token_enforced"]
+            result_row["policy_header_rejected"] = policy["header_rejected"]
+            policy_assessments += 1
 
     if stage in ("ml_only", "ml_override"):
         missed = positives - found
@@ -270,7 +267,7 @@ def run_stage(stage, cases, resolvers, request_counter):
         "runtime_seconds": round(elapsed, 6),
         "vulnerability_recall": found / positives,
         "inconclusive": inconclusive,
-        "policy_probes": policy_probes,
+        "policy_assessments": policy_assessments,
         "finding_semantics": (
             "Screening candidates compared to hand labels; no replay."
             if stage in ("ml_only", "ml_override")
@@ -289,12 +286,15 @@ def build_markdown(report):
             f'{stage["missed_vulnerabilities"]} | {stage["http_requests_sent"]} | '
             f'{stage["runtime_seconds"]:.3f}s | {stage["vulnerability_recall"]:.1%} |'
         )
+    labels_display = report["labels_file"]
     return f"""# Noisy-Session Ablation
 
-This report uses two local browser-session captures and the independent,
-request-by-request labels in `{report["labels_file"]}`. The label CSV is never
-generated from scanner output. All captures and replay targets are restricted
-to the configured local DVWA and bWAPP origins.
+This report uses two local browser-session captures and request-by-request
+labels in `{labels_display}`. The assistant populated the labels from the
+capture and recorded actions; the user checked them against the actions
+performed. They were not independently authored or generated from scanner
+output. All captures and replay targets are restricted to the configured local
+DVWA and bWAPP origins.
 
 | Variant | Requests flagged for audit | True vulnerabilities found / surfaced | False positives | Missed vulnerabilities | HTTP requests sent | Runtime | Recall |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -309,17 +309,16 @@ to the configured local DVWA and bWAPP origins.
   replayed. This avoids replaying static assets and page views.
 - A selected state-changing request without a supported local app adapter is
   `INCONCLUSIVE`; inconclusive positive cases count as missed.
-- The full-system policy probe sends an empty request with foreign Origin and
-  Referer headers after an action replay. It does not repeat the captured action
-  parameters. Policy outcomes are reported per request in the JSON but do not
-  change the primary replay verdict.
+- The full-system policy summary reuses state-verified header/token trials and
+  sends no separate request. Policy outcomes are reported per request in the
+  JSON but do not change the primary replay verdict.
 - Browser captures omit Cookie and Authorization headers and mask
   password-like values. CSRF token values may remain; do not share raw captures.
-- Ground-truth labels must be completed from independent manual evidence before
-  running this command. A scanner prediction is not evidence for either label.
+- Ground-truth labels must include written evidence before running this
+  command. Scanner predictions are not evidence for either label.
 
-The JSON contains case-level scores, selections, replay outcomes, and policy
-probe outcomes without request bodies or session tokens.
+The JSON contains case-level scores, selections, replay outcomes, and state-
+verified policy assessments without request bodies or session tokens.
 """
 
 
@@ -389,8 +388,11 @@ def main():
     report = {
         "experiment": "Hand-labeled local noisy-session ablation",
         "threshold": 0.24,
-        "capture_files": [str(args.dvwa), str(args.bwapp)],
-        "labels_file": str(args.labels),
+        "capture_files": [
+            display_path(args.dvwa),
+            display_path(args.bwapp),
+        ],
+        "labels_file": display_path(args.labels),
         "captures_and_labels": {
             "requests": len(cases),
             "hand_labeled_vulnerabilities": sum(case["csrf_vulnerable"] for case in cases),

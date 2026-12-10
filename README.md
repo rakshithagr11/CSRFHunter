@@ -5,9 +5,11 @@ A prototype that looks for CSRF-vulnerable requests in a captured browsing sessi
 1. **Classifier.** A model trained on the public Mitch dataset (Calzavara et al., IEEE EuroS&P 2019) scores each request for whether it looks security-sensitive.
 2. **Auditor.** Flagged requests are replayed against the app to see whether the server accepts them without a valid token, and with a foreign `Origin` or `Referer`. The cookie flags are read from the raw `Set-Cookie` headers.
 
-**Status: research prototype.** It has been run on two deliberately vulnerable training apps (DVWA, bWAPP), one auditable endpoint type per app, plus a small test app I wrote. It is not evidence that it works on real websites. See "Known limitations".
+**Status: research prototype.** It has been run on two deliberately vulnerable training apps (DVWA, bWAPP), with action-specific oracles for password change and security-level change in DVWA and password change, secret change, and transfer in bWAPP, plus a small test app I wrote. These narrow local fixtures are not evidence that it works on real websites. See "Known limitations".
 
-**Use it only against applications you own and run locally.** Every test below targets `localhost` containers.
+Every test below targets `localhost` containers.
+
+See [docs/architecture.md](docs/architecture.md) for the architecture diagram and a map from each box to the code.
 
 ## Setup
 
@@ -23,9 +25,11 @@ mkdir -p data train scanner testbed reports
 ```
 
 - Download the Mitch repository (the paper links to it) and copy `dataset/dataset.json` into `data/`.
-- `features.py` is imported by both stages. Keep **two identical copies**, `scanner/features.py` and `train/features.py`, and check them with `diff scanner/features.py train/features.py && echo same`.
+- Feature extraction has one implementation in `scanner/features.py`. `train/features.py` re-exports it so existing training commands can keep importing `features`; do not duplicate or edit feature logic there.
 
-For exact library versions, run `pip freeze > requirements-lock.txt` after a working install.
+Direct dependencies are pinned in `requirements.txt`. `requirements-lock.txt`
+records a full environment snapshot, including transitive dependencies, for
+reproducing the environment in which it was generated.
 
 ## Layout
 
@@ -34,6 +38,7 @@ For exact library versions, run `pip freeze > requirements-lock.txt` after a wor
 | `scanner/features.py` | Python port of Mitch's 52 request features (follows the CSV's convention of ignoring the hostname when matching path keywords) |
 | `train/compare_splits.py` | Compares random, duplicate-grouped and leave-websites-out evaluation on the same data over several seeds; writes `reports/split_comparison.csv` |
 | `train/train_raw.py` | Trains from the raw requests with leave-websites-out cross-validation; writes `train/model_raw.joblib` and `train/model_raw_meta.json` |
+| `train/final_model.py` | Legacy experiment (XGBoost, no SMOTE, threshold 0.15); output archived in `train/legacy/`, not used by the scanner |
 | `scanner/audit.py` | The auditor: replays a request and returns a verdict |
 | `scanner/pipeline.py` | Capture -> classifier -> auditor -> `report.json` / `report.html` |
 | `scanner/dvwa_app.py`, `scanner/bwapp_app.py` | Per-app adapters: login and "did something change?" check |
@@ -52,7 +57,7 @@ Start both Docker-based target apps together:
 docker compose up -d
 ```
 
-The first run downloads the images if needed. The apps are available at `http://localhost:8080` (DVWA) and `http://localhost:8081` (bWAPP). The Compose file binds both ports to loopback, so they are not exposed on your network. Stop the apps with `docker compose down`.
+The first run downloads the images if needed. The apps are available at `http://localhost:8080` (DVWA) and `http://localhost:8081` (bWAPP). Docker Compose binds both ports to `127.0.0.1`, so they are only published on the host's IPv4 loopback interface. Stop the apps with `docker compose down`.
 
 **1. Train**
 
@@ -180,6 +185,15 @@ assets and page views are counted but not replayed.
 The older `scanner/capture_manual.py` format retains session cookies; keep
 those captures private as well.
 
+## Demo output
+
+```
+python demo/run_demo.py              # steps that need no Docker apps
+python demo/run_demo.py --with-apps  # also the DVWA steps (docker compose up -d first)
+```
+
+Each step's console output is saved under `demo_output/` (one file per step plus a combined `demo_output.txt`, and copies of the key result files in `demo_output/saved_results/`). Error output is discarded, and a step that fails saves nothing.
+
 ## Verdicts and evaluation label mapping
 
 The auditor's main replay verdicts are:
@@ -236,37 +250,65 @@ held-out threshold results. Details are in
 
 ### Replay, testbed, and real applications
 
-The project-built testbed has 54 configurations. The adversarial evaluation
-matched the expected verdict for 52; two short/low-entropy opaque-token cases
-remain `INCONCLUSIVE`, with no other decided-case mismatches. This is a
-self-built test suite, not an independent benchmark. The evaluator exits 1 for
-a definite wrong verdict, 2 for inconclusive results without wrong verdicts,
-and 0 only when every expected verdict is decided and correct.
+**Evaluation rerun: 2026-11-06.** The ablation and threshold-sweep numbers
+below were rerun after the new application adapters.
 
-The score sweep is post-hoc on the small evaluation pool and is not a held-out
-operating-point estimate. At 0.10 it selects the whole 58-case pool; no
-threshold in the sweep reaches 95% recall while skipping any cases. See
-[results/threshold_sweep.md](results/threshold_sweep.md).
+The evaluation pool contains 58 cases: 54 project-built testbed configurations
+and four manually labeled real-app requests (one DVWA and three bWAPP); 35 are
+labeled vulnerable. The testbed evaluation matched the expected verdict for
+52 configurations; two short/low-entropy opaque-token cases remain
+`INCONCLUSIVE`, with no other decided-case mismatches. This is a self-built
+test suite, not an independent benchmark. The evaluator exits 1 for a definite
+wrong verdict, 2 for inconclusive results without wrong verdicts, and 0 only
+when every expected verdict is decided and correct.
 
-Four manually labeled real-app requests are included in the ablation (one
-DVWA and three bWAPP requests). The DVWA row uses the captured state-changing
-password request, scored 0.296; the earlier 0.036 page-view row was removed
-post hoc. The bWAPP scores were 0.402 (password), 0.734 (secret), and 0.105
-(transfer); the secret-change request is now reported as `INCONCLUSIVE` because
-there is no state oracle. The measured ablation
-and its per-case results are in [results/ablation.md](results/ablation.md) and
-[results/ablation.json](results/ablation.json).
-After the post-hoc override expansion, ML + override surfaced all 35 positive
-cases but selected all 58 cases, including 23 screening false-positive
-candidates, because `pw` matches the testbed's `new_pw` parameter. Full-system
-replay confirmed 34/35; the bWAPP secret action is inconclusive without an
-oracle. The correction log and before/after tables are in
-[results/ablation_posthoc_corrections.md](results/ablation_posthoc_corrections.md).
+The rerun ablation results are:
+
+| Variant | Cases selected | Vulnerabilities surfaced / confirmed | False positives | Vulnerabilities missed | Inconclusive | HTTP requests | Runtime | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| ML only (0.24) | 47 | 29 surfaced | 18 | 6 | 0 | 0 | 0.058s | 82.9% |
+| ML + override | 58 | 35 surfaced | 23 | 0 | 0 | 0 | 0.004s | 100.0% |
+| Replay everything | 58 | 35 confirmed | 0 | 0 | 2 | 2,487 | 4.855s | 100.0% |
+| Full system (ML + override + replay + policy audit) | 58 | 35 confirmed | 0 | 0 | 2 | 2,488 | 4.452s | 100.0% |
+
+ML-only selects 19.0% fewer cases for replay than replay-everything and
+surfaces 82.9% of known vulnerabilities. The override raises screening recall
+to 100.0%; full-system replay confirms all 35 known vulnerabilities. The
+ablation's “surfaced” counts are screening results for the first two rows and
+replay-confirmed results for the latter two; see
+[results/ablation.md](results/ablation.md) for the label mapping and
+measurement details.
+
+The threshold sweep is post-hoc on this small evaluation pool, not a held-out
+operating-point estimate:
+
+| Threshold | Cases selected | Vulnerabilities surfaced | False-positive candidates | Vulnerabilities missed | Recall | Cases skipped |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.05 | 58 | 35 | 23 | 0 | 100.0% | 0 |
+| 0.10 | 58 | 35 | 23 | 0 | 100.0% | 0 |
+| 0.15 | 51 | 31 | 20 | 4 | 88.6% | 7 |
+| 0.20 | 51 | 31 | 20 | 4 | 88.6% | 7 |
+| 0.24 | 47 | 29 | 18 | 6 | 82.9% | 11 |
+| 0.25 | 47 | 29 | 18 | 6 | 82.9% | 11 |
+| 0.30 | 46 | 28 | 18 | 7 | 80.0% | 12 |
+| 0.35 | 46 | 28 | 18 | 7 | 80.0% | 12 |
+| 0.40 | 46 | 28 | 18 | 7 | 80.0% | 12 |
+| 0.45 | 42 | 25 | 17 | 10 | 71.4% | 16 |
+| 0.50 | 42 | 25 | 17 | 10 | 71.4% | 16 |
+
+No swept threshold reaches 95% recall while skipping cases. At the existing
+0.24 threshold, 47 cases are selected, 29/35 vulnerabilities are surfaced
+(82.9% recall), and 11 cases are skipped. See
+[results/threshold_sweep.md](results/threshold_sweep.md) and
+[results/ablation.json](results/ablation.json) for the full results.
 
 ### Known limitations
 
 - The real-app sample consists of four requests from only DVWA and bWAPP; it
   does not support broad claims about production websites.
+- The supported oracles are explicit local-app actions, not general endpoint
+  coverage. DVWA login and unrelated endpoints remain unaudited unless an
+  action-specific state oracle is implemented.
 - Authentication in these adapters uses session cookies and at most two
   account identities (Alice and Bob); the bWAPP adapter supports only its
   single demo account and cannot run a two-account token comparison. Other

@@ -1,0 +1,16 @@
+$ python scanner/test_pipeline.py
+
+unique requests: 8 (expected 8: 4 apps x [form GET + change POST])
+session cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False}
+  0.835 NO_SERVER_PROTECTION   http://127.0.0.1:5201/change  params={'new_pw': 'Changed#1'}
+  0.835 HEADER_CHECK_ONLY      http://127.0.0.1:5202/change  params={'new_pw': 'Changed#1'}
+  0.988 TOKEN_PROTECTED        http://127.0.0.1:5203/change  params={'new_pw': 'Changed#1', 'user_token': '***'}
+  0.988 WEAK_TOKEN             http://127.0.0.1:5204/change  params={'new_pw': 'Changed#1', 'user_token': '***'}
+  mode none           expected NO_SERVER_PROTECTION   got NO_SERVER_PROTECTION
+  mode referer        expected HEADER_CHECK_ONLY      got HEADER_CHECK_ONLY
+  mode token          expected TOKEN_PROTECTED        got TOKEN_PROTECTED
+  mode token_ignored  expected WEAK_TOKEN             got WEAK_TOKEN
+html written, token value hidden: True
+unset SameSite rendered accurately: True
+
+PIPELINE TEST PASSED

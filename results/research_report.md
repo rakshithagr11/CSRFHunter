@@ -18,7 +18,7 @@ flowchart LR
     F --> G["Controlled replay<br/>token and Origin/Referer variants"]
     G --> H["Verify state change; reset between trials"]
     H --> I["Exploitable, weak, protected, or inconclusive"]
-    J["Training data: 5,726 GET/POST<br/>5,914 labeled requests across all methods"] -.-> D
+    J["Production training data: 5,914 labeled y/n requests (all methods)<br/>Separate comparison: 5,726 GET/POST"] -.-> D
 ```
 
 The training counts above distinguish the filtered GET/POST subset from the
@@ -57,8 +57,10 @@ training details are in [ml_eval_notes.md](./ml_eval_notes.md).
 | Verification tests | `scanner/test_replay_audit.py` exercises logging, resets, and state-verification behavior. The testbed audit independently checks configured replay verdicts. |
 
 See [replay_audit_notes.md](./replay_audit_notes.md) for the recorded
-implementation checks. The bWAPP Change Secret page still has no state oracle;
-that action remains inconclusive rather than being inferred from its response.
+implementation checks. The current bWAPP Change Secret adapter checks the
+value using the read-only `secret.php` page. The ablation table below uses the
+current stored run in `results/ablation.json`; earlier figures in
+`results/ablation_posthoc_corrections.md` are historical.
 Replay verdicts are `NO_SERVER_PROTECTION`, `WEAK_TOKEN`,
 `HEADER_CHECK_ONLY`, `TOKEN_PROTECTED`, or `INCONCLUSIVE`.
 `POLICY_PROTECTED` is a separate cookie-policy-stage verdict and is not mixed
@@ -100,8 +102,8 @@ candidates; replay stages count only state-oracle-confirmed findings.
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Testbed + real apps: ML only (0.24) | 47 / 58 | 29 | 18 | 6 | 0 | 0 | 0.113 s |
 | Testbed + real apps: ML + override | 58 / 58 | 35 | 23 | 0 | 0 | 0 | 0.002 s |
-| Testbed + real apps: replay everything | 58 / 58 | 34 | 0 | 1 | 3 | 2,423 | 12.191 s |
-| Testbed + real apps: full system | 58 / 58 | 34 | 0 | 1 | 3 | 2,481 | 14.084 s |
+| Testbed + real apps: replay everything | 58 / 58 | 35 | 0 | 0 | 2 | 2,487 | 4.855 s |
+| Testbed + real apps: full system | 58 / 58 | 35 | 0 | 0 | 2 | 2,488 | 4.452 s |
 | Noisy session: ML only (0.24) | 29 / 946 | 4 | 25 | 1 | 0 | 0 | 0.003 s |
 | Noisy session: ML + override | 30 / 946 | 5 | 25 | 0 | 0 | 0 | 0.001 s |
 | Noisy session: replay everything | 946 / 946 | 4 | 0 | 1 | 5 | 235 | 4.048 s |
@@ -116,12 +118,14 @@ On the 946-request noisy-session result, ML + override selected 30 audit
 candidates (a 96.8% reduction from 946) and surfaced all five labeled
 positives at screening time. The override was developed and evaluated using
 these same two lab apps; it has not been validated on held-out applications.
-Full-system replay confirmed four of five positives; the bWAPP Change Secret request
-(`bwapp-000631`, `POST /csrf_3.php`) was inconclusive and accounts for the one
-missed vulnerable positive. The other four noisy-session inconclusives were
-non-vulnerable login or password-restoration requests without supported
-replay oracles. The candidate reduction is not an HTTP-request reduction:
-full system sent 252 HTTP requests, versus 235 for replay-everything.
+After rerunning with the bWAPP secret-state oracle, full-system replay
+confirmed all five positives. The Change Secret request (`bwapp-000631`,
+`POST /csrf_3.php`, score 0.809109) returned `NO_SERVER_PROTECTION`; the
+adapter verified the changed value through the read-only `secret.php` page.
+The four remaining inconclusives are non-vulnerable login or
+password-restoration requests without supported replay oracles. The candidate
+reduction is not an HTTP-request reduction: full system and replay-everything
+each sent 319 HTTP requests in this run.
 Both ablation datasets are controlled lab/testbed evidence, not evidence of
 performance on production sites.
 
@@ -136,9 +140,9 @@ noisy-session metrics and case-level results are in
 | Small positive sample and two lab apps | The noisy-session capture has five vulnerable positives across DVWA and bWAPP; these two local lab apps do not establish performance on production sites. |
 | Account and authentication coverage | App adapters rely on session-cookie authentication and support at most two account identities (Alice/Bob); the bWAPP demo uses one account and cannot exercise a two-account token comparison. |
 | Override scope | The override is a parameter-name substring heuristic developed and evaluated on the same two lab apps, not semantic intent analysis or a held-out-app result; `pw` can create substantial over-selection. |
-| Inconclusive outcomes | In the separate 58-case component ablation, three cases were inconclusive: two opaque-token testbed configurations and bWAPP Change Secret. In the 946-request noisy replay, five selected state-changing records were inconclusive, including that secret action and four login/restoration requests. |
+| Inconclusive outcomes | In the 58-case component ablation, two opaque-token testbed configurations were inconclusive; all four real-app cases, including bWAPP Change Secret, were state-verified. In the rerun 946-request noisy replay, four selected state-changing records were inconclusive; all were non-vulnerable login or restoration requests. |
 | Self-built testbed | Its 54 configurations test declared behaviors and error-analysis refinements, not the diversity of independently maintained web applications. |
-| Missing Change Secret oracle | The optional bWAPP stored-secret state oracle was not implemented. The replay result therefore remains `INCONCLUSIVE`; the reported 4/5 replay-confirmed noisy-session result is retained. |
+| Lab-specific state oracle | The Change Secret replay was confirmed using bWAPP's read-only `secret.php` page. This oracle supports the local bWAPP result only and does not generalize to other applications. |
 
 ## 7. Responsible use
 

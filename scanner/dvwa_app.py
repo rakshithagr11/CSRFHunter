@@ -81,5 +81,23 @@ class DvwaApp:
                       params={"password_new": password, "password_conf": password,
                               "Change": "Change"})
 
+
+class DvwaSecurityApp(DvwaApp):
+    """Audit the DVWA security-level form and restore the selected level per trial."""
+
+    def login(self, user):
+        session = super().login(user)
+        self._session = session
+        self._baseline_level = _level(session)
+        return session
+
+    def fetch_token(self, session):
+        match = TOKEN_RE.search(session.get(APP + "/security.php").text)
+        return match.group(1) if match else None
+
+    def state_changed(self):
+        return _level(self._session) != self._baseline_level
+
+
 def password_ok():
     return _login(USER, PW)[1]

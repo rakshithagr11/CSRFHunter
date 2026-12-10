@@ -1,0 +1,12 @@
+$ python scanner/cross_site_test.py
+
+Starting password state OK: True
+Browser: 156.0.8078.4
+Browser cookies: ['PHPSESSID', 'security']
+
+cross-site, top-level navigation     password changed: True
+cross-site, <img> request            password changed: False
+cross-site, <iframe> request         password changed: False
+CONTROL same-site, <img> request     password changed: True
+
+Password restored: True

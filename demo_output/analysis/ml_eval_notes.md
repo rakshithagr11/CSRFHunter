@@ -1,0 +1,8 @@
+# ML Evaluation Notes
+
+- **GET/POST comparison (no SMOTE):** Leave-websites-out XGBoost PR-AUC was 0.681 ± 0.014 across 5 seeds. The random-split PR-AUC was 0.803. Duplicate-feature rows made up 46% of the filtered rows.
+- **Production setup:** XGBoost + SMOTE on all labeled HTTP methods, evaluated with five-fold `GroupKFold` grouped by website and shuffled with seeds 0–4. Mean PR-AUC was **0.706 ± 0.014**. Per-seed metrics and evaluation details are in [production_setup_eval.json](../reports/production_setup_eval.json).
+- **Precision and recall for the production setup:** At threshold 0.24, precision was **0.480 ± 0.029** and recall was **0.820 ± 0.013**. At threshold 0.50, precision was **0.612 ± 0.022** and recall was **0.676 ± 0.010**. Values are mean ± sample standard deviation across the five seeds.
+- **Scanner methods:** `scanner/pipeline.py` does not filter captured requests by HTTP method before classification; it removes duplicate requests, then passes every remaining request to the model. The all-methods production evaluation therefore matches the scanner's method coverage.
+- **SMOTE:** `compare_splits.py` does not use SMOTE. In `train_raw.py`, SMOTE is in an imbalanced-learn pipeline during cross-validation, so it is fit only on each training fold. It is also applied when fitting the final model on all labeled data.
+- **Threshold 0.24:** Selected by maximizing F2 over thresholds from 0.05 to 0.90 in increments of 0.01, using pooled out-of-fold predictions from five-fold `GroupKFold` cross-validation grouped by website. The threshold was selected and scored on the same pooled predictions, so those threshold metrics are not a separate held-out test result.

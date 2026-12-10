@@ -1,0 +1,37 @@
+$ python scanner/run_testbed_audit.py
+
+######## endpoint method: GET
+[PASS] mode=none           verdict=NO_SERVER_PROTECTION  expected=NO_SERVER_PROTECTION
+        At least one practical cross-site header case changed state.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> SameSite not set (Chromium applies Lax by default): a top-level navigation still carries the cookie. Likely exploitable; confirm in a browser.
+[PASS] mode=referer        verdict=HEADER_CHECK_ONLY     expected=HEADER_CHECK_ONLY
+        No token. Requests still accepted when: foreign Origin only.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> Server-side defense present; cross-site exploitability not predicted here.
+[PASS] mode=token          verdict=TOKEN_PROTECTED       expected=TOKEN_PROTECTED
+        Missing, empty and other-user tokens were all rejected.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> Server-side defense present; cross-site exploitability not predicted here.
+[PASS] mode=token_ignored  verdict=WEAK_TOKEN            expected=WEAK_TOKEN
+        Server accepted the request with: no token, empty token, other user's token.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> Server-side defense present; cross-site exploitability not predicted here.
+[PASS] mode=token_unbound  verdict=WEAK_TOKEN            expected=WEAK_TOKEN
+        Server accepted the request with: other user's token.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> Server-side defense present; cross-site exploitability not predicted here.
+
+######## endpoint method: POST
+[PASS] mode=none           verdict=NO_SERVER_PROTECTION  expected=NO_SERVER_PROTECTION
+        At least one practical cross-site header case changed state.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> SameSite not set (Chromium applies Lax by default): cross-site form POSTs are normally blocked in Chromium. Exploitability uncertain; confirm in a browser.
+[PASS] mode=referer        verdict=HEADER_CHECK_ONLY     expected=HEADER_CHECK_ONLY
+        No token. Requests still accepted when: foreign Origin only.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> Server-side defense present; cross-site exploitability not predicted here.
+[PASS] mode=token          verdict=TOKEN_PROTECTED       expected=TOKEN_PROTECTED
+        Missing, empty and other-user tokens were all rejected.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> Server-side defense present; cross-site exploitability not predicted here.
+[PASS] mode=token_ignored  verdict=WEAK_TOKEN            expected=WEAK_TOKEN
+        Server accepted the request with: no token, empty token, other user's token.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> Server-side defense present; cross-site exploitability not predicted here.
+[PASS] mode=token_unbound  verdict=WEAK_TOKEN            expected=WEAK_TOKEN
+        Server accepted the request with: other user's token.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> Server-side defense present; cross-site exploitability not predicted here.
+
+ALL MATCH GROUND TRUTH

@@ -1,0 +1,125 @@
+CSRFHunter demo output - 2026-11-06 04:49
+
+===== 01_pipeline_test: python scanner/test_pipeline.py =====
+unique requests: 8 (expected 8: 4 apps x [form GET + change POST])
+session cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False}
+  0.835 NO_SERVER_PROTECTION   http://127.0.0.1:5201/change  params={'new_pw': 'Changed#1'}
+  0.835 HEADER_CHECK_ONLY      http://127.0.0.1:5202/change  params={'new_pw': 'Changed#1'}
+  0.988 TOKEN_PROTECTED        http://127.0.0.1:5203/change  params={'new_pw': 'Changed#1', 'user_token': '***'}
+  0.988 WEAK_TOKEN             http://127.0.0.1:5204/change  params={'new_pw': 'Changed#1', 'user_token': '***'}
+  mode none           expected NO_SERVER_PROTECTION   got NO_SERVER_PROTECTION
+  mode referer        expected HEADER_CHECK_ONLY      got HEADER_CHECK_ONLY
+  mode token          expected TOKEN_PROTECTED        got TOKEN_PROTECTED
+  mode token_ignored  expected WEAK_TOKEN             got WEAK_TOKEN
+html written, token value hidden: True
+unset SameSite rendered accurately: True
+
+PIPELINE TEST PASSED
+
+===== 02_testbed_audit: python scanner/run_testbed_audit.py =====
+######## endpoint method: GET
+[PASS] mode=none           verdict=NO_SERVER_PROTECTION  expected=NO_SERVER_PROTECTION
+        At least one practical cross-site header case changed state.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> SameSite not set (Chromium applies Lax by default): a top-level navigation still carries the cookie. Likely exploitable; confirm in a browser.
+[PASS] mode=referer        verdict=HEADER_CHECK_ONLY     expected=HEADER_CHECK_ONLY
+        No token. Requests still accepted when: foreign Origin only.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> Server-side defense present; cross-site exploitability not predicted here.
+[PASS] mode=token          verdict=TOKEN_PROTECTED       expected=TOKEN_PROTECTED
+        Missing, empty and other-user tokens were all rejected.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> Server-side defense present; cross-site exploitability not predicted here.
+[PASS] mode=token_ignored  verdict=WEAK_TOKEN            expected=WEAK_TOKEN
+        Server accepted the request with: no token, empty token, other user's token.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> Server-side defense present; cross-site exploitability not predicted here.
+[PASS] mode=token_unbound  verdict=WEAK_TOKEN            expected=WEAK_TOKEN
+        Server accepted the request with: other user's token.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> Server-side defense present; cross-site exploitability not predicted here.
+
+######## endpoint method: POST
+[PASS] mode=none           verdict=NO_SERVER_PROTECTION  expected=NO_SERVER_PROTECTION
+        At least one practical cross-site header case changed state.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> SameSite not set (Chromium applies Lax by default): cross-site form POSTs are normally blocked in Chromium. Exploitability uncertain; confirm in a browser.
+[PASS] mode=referer        verdict=HEADER_CHECK_ONLY     expected=HEADER_CHECK_ONLY
+        No token. Requests still accepted when: foreign Origin only.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> Server-side defense present; cross-site exploitability not predicted here.
+[PASS] mode=token          verdict=TOKEN_PROTECTED       expected=TOKEN_PROTECTED
+        Missing, empty and other-user tokens were all rejected.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> Server-side defense present; cross-site exploitability not predicted here.
+[PASS] mode=token_ignored  verdict=WEAK_TOKEN            expected=WEAK_TOKEN
+        Server accepted the request with: no token, empty token, other user's token.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> Server-side defense present; cross-site exploitability not predicted here.
+[PASS] mode=token_unbound  verdict=WEAK_TOKEN            expected=WEAK_TOKEN
+        Server accepted the request with: other user's token.
+        cookie: {'name': 'sid', 'samesite': None, 'secure': False, 'httponly': False} -> Server-side defense present; cross-site exploitability not predicted here.
+
+ALL MATCH GROUND TRUTH
+
+===== 03_replay_audit_test: python scanner/test_replay_audit.py =====
+(completed successfully, no console output)
+
+===== 04_token_detection_test: python scanner/test_token_detection.py =====
+TOKEN DETECTION TEST PASSED
+
+===== 05_bwapp_adapter_test: python scanner/test_bwapp_adapter.py =====
+[PASS] mock mode=none     login ok=True wrong-password rejected=True verdict=NO_SERVER_PROTECTION (expected NO_SERVER_PROTECTION) restored=True
+[PASS] mock mode=referer  login ok=True wrong-password rejected=True verdict=HEADER_CHECK_ONLY (expected HEADER_CHECK_ONLY) restored=True
+[PASS] cross-account state verified=True verdict=CROSS_ACCOUNT_EXECUTABLE restored=True
+
+ADAPTER TEST PASSED
+
+===== 06_policy_audit_test: python scanner/test_policy_audit.py =====
+(completed successfully, no console output)
+
+===== 07_noisy_session_test: python eval/test_noisy_session_workflow.py =====
+(completed successfully, no console output)
+
+===== 10_dvwa_pipeline: python scanner/pipeline.py --capture data/captured_alice2.json --level low =====
+DVWA admin password restored: True
+
+11 unique requests, 3 flagged by the classifier (threshold 0.24); 3 listed in the report
+  0.992  NOT_AUDITED            POST http://localhost:8080/login.php
+  0.900  TOKEN_PROTECTED        POST http://localhost:8080/security.php
+  0.296  NO_SERVER_PROTECTION   GET http://localhost:8080/vulnerabilities/csrf/
+
+Reports written to reports/report.json and report.html
+
+===== 11_dvwa_audit: python scanner/run_dvwa_audit.py =====
+=== DVWA low: verdict NO_SERVER_PROTECTION (my expectation from earlier tests: NO_SERVER_PROTECTION)
+    At least one practical cross-site header case changed state.
+      control                    accepted: True
+      foreign Origin only        accepted: True
+      foreign Referer only       accepted: True
+      foreign Origin + Referer   accepted: True
+      no Origin, no Referer      accepted: True
+
+=== DVWA medium: verdict HEADER_CHECK_ONLY (my expectation from earlier tests: HEADER_CHECK_ONLY)
+    No token. Requests still accepted when: foreign Origin only.
+      control                    accepted: True
+      foreign Origin only        accepted: True
+      foreign Referer only       accepted: False
+      foreign Origin + Referer   accepted: False
+      no Origin, no Referer      accepted: False
+
+=== DVWA high: verdict TOKEN_PROTECTED (my expectation from earlier tests: TOKEN_PROTECTED)
+    Missing, empty and other-user tokens were all rejected.
+      control                    accepted: True
+      foreign Origin only        accepted: True
+      foreign Referer only       accepted: True
+      foreign Origin + Referer   accepted: True
+      no Origin, no Referer      accepted: True
+      no token                   accepted: False
+      empty token                accepted: False
+      other user's token         accepted: False
+
+Password restored: True
+
+===== 12_dvwa_cross_site: python scanner/cross_site_test.py =====
+Starting password state OK: True
+Browser: 156.0.8078.4
+Browser cookies: ['PHPSESSID', 'security']
+
+cross-site, top-level navigation     password changed: True
+cross-site, <img> request            password changed: False
+cross-site, <iframe> request         password changed: False
+CONTROL same-site, <img> request     password changed: True
+
+Password restored: True

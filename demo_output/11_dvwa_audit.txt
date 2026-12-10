@@ -1,0 +1,30 @@
+$ python scanner/run_dvwa_audit.py
+
+=== DVWA low: verdict NO_SERVER_PROTECTION (my expectation from earlier tests: NO_SERVER_PROTECTION)
+    At least one practical cross-site header case changed state.
+      control                    accepted: True
+      foreign Origin only        accepted: True
+      foreign Referer only       accepted: True
+      foreign Origin + Referer   accepted: True
+      no Origin, no Referer      accepted: True
+
+=== DVWA medium: verdict HEADER_CHECK_ONLY (my expectation from earlier tests: HEADER_CHECK_ONLY)
+    No token. Requests still accepted when: foreign Origin only.
+      control                    accepted: True
+      foreign Origin only        accepted: True
+      foreign Referer only       accepted: False
+      foreign Origin + Referer   accepted: False
+      no Origin, no Referer      accepted: False
+
+=== DVWA high: verdict TOKEN_PROTECTED (my expectation from earlier tests: TOKEN_PROTECTED)
+    Missing, empty and other-user tokens were all rejected.
+      control                    accepted: True
+      foreign Origin only        accepted: True
+      foreign Referer only       accepted: True
+      foreign Origin + Referer   accepted: True
+      no Origin, no Referer      accepted: True
+      no token                   accepted: False
+      empty token                accepted: False
+      other user's token         accepted: False
+
+Password restored: True

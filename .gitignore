@@ -1,7 +1,6 @@
 .venv*/
 __pycache__/
-# captures contain session cookies; models and reports can be regenerated
-# Keep the requested sensitive paths explicit as well as ignoring local data.
+
 data/sessions/*.json
 data/alice_state.json
 data/bob_state.json

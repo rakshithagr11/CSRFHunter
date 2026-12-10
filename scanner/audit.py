@@ -378,91 +378,113 @@ def audit_dual_account_replay(candidate_request, alice_state_path, bob_state_pat
             app.reset()
 
 
-def audit_security_policies(candidate_request, alice_state_path, raw_samesite):
-    """Evaluates SameSite cookie flags, Origin/Referer headers, and anti-CSRF token presence."""
-    if not Path(alice_state_path).exists():
+def audit_security_policies(candidate_request, raw_samesite, audit_result=None, target=None):
+    """Summarize cookie, header, and token evidence from state-verified audit trials."""
+    has_samesite = (raw_samesite or "").lower() in ("lax", "strict")
+    req_data = candidate_request.get("request", candidate_request)
+    params = {}
+    url = req_data.get("url", "")
+    params.update(dict(parse_qsl(urlsplit(url).query, keep_blank_values=True)))
+    body = (req_data.get("postData") or {}).get("text", req_data.get("post_data"))
+    if body:
+        params.update(dict(parse_qsl(body, keep_blank_values=True)))
+    captured_params = req_data.get("params")
+    if isinstance(captured_params, dict):
+        params.update({
+            key: value[0] if isinstance(value, (list, tuple)) and value else value
+            for key, value in captured_params.items()
+        })
+    headers = req_data.get("headers", candidate_request.get("headers", {}))
+    method = (
+        getattr(target, "method", None) or req_data.get("method", "GET")
+    ).upper()
+    same_site = (raw_samesite or "").lower()
+    samesite_protection = same_site == "strict" or (
+        same_site == "lax" and method not in ("GET", "HEAD", "OPTIONS", "TRACE")
+    )
+    token_param = getattr(target, "token_param", None) or find_token_param(
+        params, req_data.get("hidden_fields")
+    )
+    token_header = getattr(target, "token_header", None) or find_token_header(headers)
+    token_present = bool(token_param or token_header)
+
+    tests = audit_result.get("results", {}) if audit_result else {}
+    if tests.get("control") is not True:
         return {
-            "samesite_enforced": False,
-            "header_rejected": False,
+            "samesite_enforced": has_samesite,
+            "samesite_protection": samesite_protection,
+            "header_rejected": None,
+            "header_protection": None,
+            "header_test_results": {},
+            "token_present": token_present,
+            "token_enforced": None,
+            "token_test_results": {},
             "verdict": "INCONCLUSIVE",
-            "why": f"Alice state file not found at {alice_state_path}",
+            "why": "The state-changing control did not succeed, so policy trials cannot be interpreted.",
         }
 
-    with open(alice_state_path, "r", encoding="utf-8") as f:
-        alice_state = json.load(f)
+    header_cases = (
+        "foreign Origin only",
+        "foreign Referer only",
+        "foreign Origin + Referer",
+        "no Origin, no Referer",
+    )
+    header_results = {name: tests[name] for name in header_cases if name in tests}
+    header_complete = (
+        len(header_results) == len(header_cases)
+        and all(isinstance(value, bool) for value in header_results.values())
+    )
+    header_rejected = (
+        all(value is False for value in header_results.values())
+        if header_complete else None
+    )
+    header_protection = (
+        any(value is False for value in header_results.values())
+        if header_complete else None
+    )
 
-    alice_cookies = {
-        c["name"]: c["value"] for c in alice_state.get("cookies", [])
-    }
+    token_cases = ("no token", "empty token", "other user's token")
+    token_results = {name: tests[name] for name in token_cases if name in tests}
+    token_complete = (
+        token_present
+        and len(token_results) == len(token_cases)
+        and all(isinstance(value, bool) for value in token_results.values())
+    )
+    token_enforced = (
+        all(value is False for value in token_results.values())
+        if token_complete else None
+    )
 
-    # Inspect SameSite attribute on cookies
-    has_samesite = (raw_samesite or "").lower() in ("lax", "strict")
-
-    req_data = candidate_request.get("request", candidate_request)
-    url = req_data.get("url")
-
-    # Header check (foreign Origin/Referer)
-    custom_headers = {
-        "Origin": EVIL,
-        "Referer": EVIL + "/attack.html",
-    }
-
-    try:
-        res_header = requests.post(
-            url, cookies=alice_cookies, headers=custom_headers, timeout=5
+    if samesite_protection or token_enforced is True:
+        verdict = "POLICY_PROTECTED"
+        why = "The request method is covered by SameSite policy or state-verified token checks."
+    elif header_protection:
+        verdict = "HEADER_CHECK_ONLY"
+        why = "State-verified Origin/Referer trials show header-based protection."
+    elif header_complete and (not token_present or token_enforced is False):
+        verdict = "NO_SERVER_PROTECTION"
+        token_why = (
+            "No token was detected."
+            if not token_present
+            else "The detected token did not block the request."
         )
-        header_rejected = res_header.status_code in [400, 403]
-    except Exception:
-        header_rejected = False
-
-    if not has_samesite and not header_rejected:
-        verdict = "NO_SERVER_PROTECTION"
-    elif not has_samesite and header_rejected:
-        verdict = "HEADER_CHECK_ONLY"
+        why = (
+            "State changed in every tested Origin/Referer case. "
+            + token_why
+        )
     else:
-        verdict = "POLICY_PROTECTED"
+        verdict = "INCONCLUSIVE"
+        why = "The available state-verified header or token trials are incomplete."
 
     return {
         "samesite_enforced": has_samesite,
+        "samesite_protection": samesite_protection,
         "header_rejected": header_rejected,
+        "header_protection": header_protection,
+        "header_test_results": header_results,
+        "token_present": token_present,
+        "token_enforced": token_enforced,
+        "token_test_results": token_results,
         "verdict": verdict,
-    }
-
-
-def audit_security_policies(candidate_request, alice_state_path, raw_samesite):
-    """
-    Evaluates SameSite cookie flags, Origin/Referer header checks, and anti-CSRF tokens.
-    """
-    with open(alice_state_path, 'r') as f:
-        alice_state = json.load(f)
-    
-    alice_cookies = {c['name']: c['value'] for c in alice_state.get('cookies', [])}
-    
-    # 1. Inspect SameSite Attribute
-    has_samesite = (raw_samesite or "").lower() in ("lax", "strict")
-    
-    req_data = candidate_request.get('request', candidate_request)
-    url = req_data.get('url')
-    
-    # 2. Origin/Referer Header Checks
-    custom_headers = {
-        'Origin': 'http://evil.test',
-        'Referer': 'http://evil.test/attack.html'
-    }
-    
-    res_header_test = requests.post(url, cookies=alice_cookies, headers=custom_headers, timeout=5)
-    header_rejected = res_header_test.status_code in [403, 400]
-    
-    # 3. Final Verdict Assignment
-    if not has_samesite and not header_rejected:
-        verdict = "NO_SERVER_PROTECTION"
-    elif not has_samesite and header_rejected:
-        verdict = "HEADER_CHECK_ONLY"
-    else:
-        verdict = "POLICY_PROTECTED"
-        
-    return {
-        "samesite_enforced": has_samesite,
-        "header_rejected": header_rejected,
-        "verdict": verdict
+        "why": why,
     }

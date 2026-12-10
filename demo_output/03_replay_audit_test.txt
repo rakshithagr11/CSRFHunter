@@ -1,0 +1,3 @@
+$ python scanner/test_replay_audit.py
+
+(completed successfully, no console output)

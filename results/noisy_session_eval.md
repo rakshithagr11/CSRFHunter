@@ -1,25 +1,19 @@
 # Noisy-Session Ablation Status
 
-## Status: workflow implemented; experiment awaiting captures and hand labels
+## Status: completed for the current captures and hand labels
 
-The workspace does not contain the requested full DVWA and bWAPP browsing
-sessions, so a four-row noisy-pool ablation cannot yet be reported without
-inventing requests or labels.
+The current full-session captures and reviewed labels contain 946 requests
+across the local DVWA and bWAPP targets, including five hand-labeled
+vulnerable actions. The noisy-session evaluation has been rerun with the
+bWAPP Change Secret state oracle enabled. It confirms all five positives;
+`bwapp-000631` (`POST /csrf_3.php`) now has the `NO_SERVER_PROTECTION` replay
+verdict instead of `INCONCLUSIVE`.
 
-The available captures are small and incomplete for this experiment:
-
-- `data/captured_alice2.json` contains 14 DVWA request records across eight
-  paths; it is not a few-hundred-request whole-session capture.
-- `data/bwapp_capture2.json` contains 12 bWAPP request records (11 unique
-  method/URL pairs); it is not a few-hundred-request whole-session capture.
-- Existing notes hand-label a few known CSRF actions and some read-only pages,
-  but do not label every request in a full-session pool.
-
-Step 26 requires fresh captures made during normal authenticated browsing and
-a request-level, hand-reviewed ground-truth label for each captured request.
-Until those inputs exist, the testbed ablation and the four-case real-app
-sample remain separate results; neither is presented as a realistic noisy
-session.
+The regenerated results are in
+[`noisy_session_ablation.json`](./noisy_session_ablation.json) and
+[`noisy_session_ablation.md`](./noisy_session_ablation.md). These are
+controlled local-lab results, not a held-out evaluation or evidence about
+production applications.
 
 ## Capture and label workflow
 
@@ -52,9 +46,7 @@ python eval/noisy_session_ablation.py
 The evaluator requires complete one-to-one labels for every captured request.
 It restricts active requests to the two local apps and replays only requests
 hand-labeled as state-changing; non-action traffic is counted but not replayed.
-The four-row report is written to `results/noisy_session_ablation.json` and
-`results/noisy_session_ablation.md`.
-
-Until fresh captures and completed human labels exist, the four-row noisy
-session experiment remains unrun. Do not substitute scanner output for missing
+It writes the four-row report to `results/noisy_session_ablation.json` and
+`results/noisy_session_ablation.md`. When refreshing captures, retain
+request-by-request evidence and never substitute scanner output for missing
 ground truth.

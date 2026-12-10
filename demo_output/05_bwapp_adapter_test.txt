@@ -1,0 +1,7 @@
+$ python scanner/test_bwapp_adapter.py
+
+[PASS] mock mode=none     login ok=True wrong-password rejected=True verdict=NO_SERVER_PROTECTION (expected NO_SERVER_PROTECTION) restored=True
+[PASS] mock mode=referer  login ok=True wrong-password rejected=True verdict=HEADER_CHECK_ONLY (expected HEADER_CHECK_ONLY) restored=True
+[PASS] cross-account state verified=True verdict=CROSS_ACCOUNT_EXECUTABLE restored=True
+
+ADAPTER TEST PASSED

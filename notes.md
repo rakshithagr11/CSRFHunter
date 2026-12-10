@@ -20,7 +20,7 @@ Password restored: True
 Date: 2026-10-24
 Browser version from the earlier cross-site test: Chromium 156.0.8078.4
 
-Reviewed `reports/report.html`: it contains three flagged requests. Password and token values are masked. Two POST requests (`/login.php` and `/security.php`) are `NOT_AUDITED` because no oracle is available; the GET password-change request is `NO_SERVER_PROTECTION`.
+Historical review of `reports/report.html`: it contained three flagged requests. Password and token values were masked. At the time, both POST requests (`/login.php` and `/security.php`) were `NOT_AUDITED` because no oracle was available; the GET password-change request was `NO_SERVER_PROTECTION`.
 
 ```text
 0.992  NOT_AUDITED          POST http://localhost:8080/login.php
@@ -38,9 +38,14 @@ Date: 2026-10-24
 
 - The testbed audit exercised 10 cases: five defense modes each for GET and POST. All 10 matched their expected verdicts (`ALL MATCH GROUND TRUTH`).
 - The pipeline test processed 8 unique requests across four synthetic apps and produced 4 findings; all four verdicts matched expectations, and it printed `PIPELINE TEST PASSED`.
-- The DVWA report contains 3 classifier-flagged requests: 1 GET was audited and 2 POSTs were `NOT_AUDITED` because the pipeline has no oracle for those endpoints.
+- At the time of this report, 1 of 3 flagged DVWA requests was audited; both POST requests were `NOT_AUDITED`. The current pipeline has since added an oracle for `/security.php`; the login POST remains unaudited.
 
-Limitation: the testbed is a small, controlled synthetic app with known behavior. Its passing checks verify the audit logic against those configured cases, not the classifier's generalization or CSRF protection across real applications. The two DVWA POSTs remain untested, and the cookie/SameSite note is a browser-behavior prediction rather than a substitute for testing each request in a real browser.
+At the time of this run both DVWA POSTs were untested. The current pipeline has
+since added a reversible state oracle for `POST /security.php`; the login POST
+remains unaudited because authentication is not handled as a CSRF action. This
+historical report has not been regenerated.
+
+Limitation: the testbed is a small, controlled synthetic app with known behavior. Its passing checks verify the audit logic against those configured cases, not the classifier's generalization or CSRF protection across real applications. The cookie/SameSite note is a browser-behavior prediction rather than a substitute for testing each request in a real browser.
 
 ## bWAPP capture attempt
 

@@ -1,3 +1,5 @@
+# LEGACY experiment: XGBoost without SMOTE, threshold picked on a hold-out split (0.15).
+# The scanner uses train/model_raw.joblib (SMOTE + XGBoost, threshold 0.24) from train_raw.py.
 import json
 import joblib
 import numpy as np
@@ -43,7 +45,7 @@ print("Test PR-AUC:", round(average_precision_score(y_te, p_te), 3))
 
 # Final: retrain on everything and save
 final = make_model().fit(X, y)
-joblib.dump(final, "train/model.joblib")
-with open("train/model_meta.json", "w") as f:
+joblib.dump(final, "train/legacy/model_xgb_nosmote.joblib")
+with open("train/legacy/model_xgb_nosmote_meta.json", "w") as f:
     json.dump({"threshold": best_t, "features": list(X.columns)}, f, indent=2)
-print("Saved train/model.joblib and train/model_meta.json")
+print("Saved legacy model to train/legacy/ (NOT used by the scanner; production model is train/model_raw.joblib, threshold 0.24)")

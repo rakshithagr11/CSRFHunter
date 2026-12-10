@@ -103,27 +103,76 @@ def pick_session_cookie(cookies):
     return next(iter(cookies.values()), {"name": None, "samesite": None, "secure": False, "httponly": False})
 
 def dvwa_resolver(level):
-    from dvwa_app import DvwaApp, APP, CSRF, NEW_PW
+    from dvwa_app import DvwaApp, DvwaSecurityApp, APP, CSRF, NEW_PW
     def resolve(it):
-        if it["path"] != CSRF or it["method"] != "GET":
-            return None
-        token_param = find_token_param(it["params"], it.get("hidden_fields"), it.get("other_params"))
-        token_header = find_token_header(it.get("headers", {}), it.get("other_headers", {}))
-        token_candidate_value = (
-            it["params"].get(token_param, [""])[0] if token_param else None
-        )
-        params = {"password_new": NEW_PW, "password_conf": NEW_PW, "Change": "Change"}
-        return (DvwaApp(level),
-                Target(name="DVWA password change", method="GET", url=it["url_noquery"], params=params,
-                       same_origin=it["origin"], same_referer=it["referer"] or APP + CSRF,
-                       token_param=token_param, token_header=token_header,
-                       token_candidate_value=token_candidate_value))
+        if it["path"] == CSRF and it["method"] == "GET":
+            token_param = find_token_param(
+                it["params"], it.get("hidden_fields"), it.get("other_params")
+            )
+            token_header = find_token_header(
+                it.get("headers", {}), it.get("other_headers", {})
+            )
+            token_candidate_value = (
+                it["params"].get(token_param, [""])[0] if token_param else None
+            )
+            params = {
+                "password_new": NEW_PW,
+                "password_conf": NEW_PW,
+                "Change": "Change",
+            }
+            return (
+                DvwaApp(level),
+                Target(
+                    name="DVWA password change",
+                    method="GET",
+                    url=it["url_noquery"],
+                    params=params,
+                    same_origin=it["origin"],
+                    same_referer=it["referer"] or APP + CSRF,
+                    token_param=token_param,
+                    token_header=token_header,
+                    token_candidate_value=token_candidate_value,
+                ),
+            )
+        if it["path"] == "/security.php" and it["method"] == "POST":
+            token_param = find_token_param(
+                it["params"], it.get("hidden_fields"), it.get("other_params")
+            )
+            token_candidate_value = (
+                it["params"].get(token_param, [""])[0] if token_param else None
+            )
+            target_level = "medium" if level == "low" else "low"
+            return (
+                DvwaSecurityApp(level),
+                Target(
+                    name="DVWA security-level change",
+                    method="POST",
+                    url=it["url_noquery"],
+                    params={"security": target_level, "seclev_submit": "Submit"},
+                    same_origin=it["origin"],
+                    same_referer=it["referer"] or APP + "/security.php",
+                    token_param=token_param,
+                    token_candidate_value=token_candidate_value,
+                ),
+            )
+        return None
     return resolve
 
 def bwapp_resolver(capture_path, base):
-    from bwapp_app import BwappApp, BwappTransfer
+    from bwapp_app import BwappApp, BwappSecret, BwappTransfer
     def resolve(it):
         if it["method"] != "GET":
+            if it["method"] == "POST" and it["path"].endswith("csrf_3.php") \
+                    and "secret" in it["params"]:
+                app = BwappSecret(capture_path, base)
+                return app, Target(
+                    name="bWAPP secret change",
+                    method="POST",
+                    url=it["url_noquery"],
+                    params=app.secret_params(app.new_secret),
+                    same_origin=it["origin"],
+                    same_referer=it["referer"] or base + "/csrf_3.php",
+                )
             return None
         if it["path"].endswith("csrf_1.php") and "password_new" in it["params"]:
             app = BwappApp(capture_path, base)
@@ -184,7 +233,9 @@ def run(capture_path, model_path, meta_path, resolver, out_dir, threshold=None,
             bob_state = "data/bob_state.json"
             
             dual_res = audit_dual_account_replay(it, alice_state, bob_state, app=app, target=target)
-            policy_res = audit_security_policies(it, alice_state, sess["samesite"])
+            policy_res = audit_security_policies(
+                it, sess["samesite"], audit_result=res, target=target
+            )
             
             # Combine verdicts into the report entry
             entry.update(
@@ -201,6 +252,13 @@ def run(capture_path, model_path, meta_path, resolver, out_dir, threshold=None,
                     "identity_note", "Account identities not independently verified"
                 ),
                 policy_verdict=policy_res.get("verdict"),
+                policy_samesite_enforced=policy_res.get("samesite_enforced"),
+                policy_samesite_protection=policy_res.get("samesite_protection"),
+                policy_header_rejected=policy_res.get("header_rejected"),
+                policy_header_protection=policy_res.get("header_protection"),
+                policy_token_present=policy_res.get("token_present"),
+                policy_token_enforced=policy_res.get("token_enforced"),
+                policy_why=policy_res.get("why"),
                 browser_prediction=exploit_note(res["verdict"], it["method"], sess["samesite"])
             )
         report["findings"].append(entry)
@@ -228,13 +286,22 @@ def to_html(r):
             else "no" if session_user_changed is False else "unknown"
         )
         policy = e(f.get("policy_verdict", "NOT_RUN"))
+        policy_details = (
+            f"SameSite attribute present: {f.get('policy_samesite_enforced', 'unknown')}<br>"
+            f"SameSite covers this method: {f.get('policy_samesite_protection', 'unknown')}<br>"
+            f"Header checks rejected all cases: {f.get('policy_header_rejected', 'unknown')}<br>"
+            f"Header protection observed: {f.get('policy_header_protection', 'unknown')}<br>"
+            f"Token detected: {f.get('policy_token_present', 'unknown')}<br>"
+            f"Token enforced: {f.get('policy_token_enforced', 'unknown')}<br>"
+            f"{e(f.get('policy_why', ''))}"
+        )
         rows += (f"<tr><td>{e(f['method'])}</td><td>{e(f['url'])}<br><small>"
                  f"{e(', '.join(f'{k}={v}' for k, v in f['params'].items()))}</small></td>"
                  f"<td>{f['probability']}<br><small>{'flagged' if f.get('classifier_flagged', True) else '<b>NOT flagged by the classifier</b>, audited anyway'}</small></td><td><b>{e(f['verdict'])}</b><br>{e(f['why'])}</td>"
                  f"<td>{dual_account}<br><small>{dual_scope}<br>{dual_identity}<br>"
                  f"Alice state changed: {alice_changed}<br>"
                  f"Replay-session user changed: {session_user_changed}</small></td>"
-                 f"<td>{policy}</td>"
+                 f"<td>{policy}<br><small>{policy_details}</small></td>"
                  f"<td><ul>{tests}</ul>{e(f.get('browser_prediction', ''))}</td></tr>")
     s = r["session_cookie"]
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>CSRFHunter report</title>

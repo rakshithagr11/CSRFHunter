@@ -80,7 +80,7 @@ REAL_CASES = [
             "action": ["change"],
         },
         "known_vulnerable": True,
-        "note": "The current scanner has no secret-change adapter/oracle.",
+        "note": "Current adapter verifies the stored secret via the read-only secret.php page.",
     },
     {
         "case_id": "bwapp_transfer",
@@ -182,7 +182,6 @@ def prepare_testbed_cases():
                 "override_hints": sensitive_parameter_hints(captured),
                 "testbed": testbed,
                 "target": target,
-                "policy_session": testbed.login("alice"),
                 "oracle": "testbed",
             })
         except Exception:
@@ -244,22 +243,15 @@ def selected(case, stage):
     return stage == "replay_everything"
 
 
-def safe_policy_probe_testbed(case):
-    return case["policy_session"].post(
-        case["target"].url,
-        data={},
-        headers={"Origin": "http://evil.test", "Referer": "http://evil.test/attack.html"},
-        allow_redirects=False,
-        timeout=5,
-    )
+def summarize_testbed_policy(case, audit_result):
+    target = case["target"]
+    request = {"method": target.method, "url": target.url, "params": target.params}
+    return audit_security_policies(request, None, audit_result, target)
 
 
-def safe_policy_probe_real(case):
-    parts = urlsplit(case["candidate_request"]["url"])
-    request = dict(case["candidate_request"])
-    request["url"] = urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
+def summarize_real_policy(case, audit_result):
     return audit_security_policies(
-        request, str(ROOT / "data" / "alice_state.json"), None
+        case["candidate_request"], None, audit_result, case["target"]
     )
 
 
@@ -320,18 +312,18 @@ def run_stage(stage, cases):
         if case["scope"] == "testbed":
             result = audit_target(case["testbed"], case["target"])
             if stage == "full_system":
-                safe_policy_probe_testbed(case)
+                case["policy_result"] = summarize_testbed_policy(case, result)
         elif case["target"] is not None:
             result = audit_target(case["app_adapter"], case["target"])
             if stage == "full_system":
-                safe_policy_probe_real(case)
+                case["policy_result"] = summarize_real_policy(case, result)
         else:
             result = {
                 "verdict": "INCONCLUSIVE",
                 "why": "No application adapter/state oracle is implemented for this request.",
             }
             if stage == "full_system":
-                safe_policy_probe_real(case)
+                case["policy_result"] = summarize_real_policy(case, result)
 
         if result is None:
             unresolved += 1
@@ -439,19 +431,20 @@ Full-system replay confirms
 - False positives in screening rows are selected cases whose ground-truth label
   is non-vulnerable; in replay rows they are vulnerable scanner verdicts on
   non-vulnerable ground-truth cases.
-- The full-system policy probe is sent without captured action parameters, so
-  it cannot repeat the state-changing action. Its HTTP request is counted; its
-  policy verdict does not relabel the primary replay verdict.
+- The full-system policy summary reuses state-verified header/token trials and
+  sends no separate request. Its policy verdict does not relabel the primary
+  replay verdict.
 - Timings and HTTP counts are one local run. Model loading, container startup,
-  browser capture and testbed capture setup/login traffic are excluded. Audits,
-  state-oracle calls and full-system policy probes are included.
+  browser capture and testbed capture setup/login traffic are excluded. Audits
+  and state-oracle calls are included.
 
 ## Limitations
 
 - The real-app sample has only four cases from DVWA and bWAPP. The stored DVWA
   case uses the captured state-changing request (score 0.296); the earlier
-  0.036 page-view sample was replaced post hoc. The bWAPP secret-change case
-  has no implemented oracle and is reported as `INCONCLUSIVE`.
+  0.036 page-view sample was replaced post hoc. The stored metrics predate the
+  bWAPP secret oracle and report that case as `INCONCLUSIVE`; rerun against the
+  local apps and captures to measure the current adapters.
 - Real apps use session-cookie authentication. The adapters support at most two
   identities; bWAPP has only its single demo account in this setup and cannot
   exercise a two-account token comparison.
@@ -588,6 +581,7 @@ def main():
                         if case["scope"] == "real_apps" else True
                     ),
                     "replay_verdict": case.get("replay_verdict"),
+                    "policy_verdict": case.get("policy_result", {}).get("verdict"),
                     "note": case.get("note"),
                 }
                 for case in cases

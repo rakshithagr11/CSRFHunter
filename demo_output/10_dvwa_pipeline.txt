@@ -1,0 +1,10 @@
+$ python scanner/pipeline.py --capture data/captured_alice2.json --level low
+
+DVWA admin password restored: True
+
+11 unique requests, 3 flagged by the classifier (threshold 0.24); 3 listed in the report
+  0.992  NOT_AUDITED            POST http://localhost:8080/login.php
+  0.900  TOKEN_PROTECTED        POST http://localhost:8080/security.php
+  0.296  NO_SERVER_PROTECTION   GET http://localhost:8080/vulnerabilities/csrf/
+
+Reports written to reports/report.json and report.html

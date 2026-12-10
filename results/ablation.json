@@ -16,8 +16,8 @@
         "reason": "Added pw, pwd, pass, passwd, and secret as requested."
       },
       {
-        "change": "Represented unsupported bWAPP secret replay as INCONCLUSIVE",
-        "reason": "No adapter/state oracle exists for the action."
+        "change": "Replaced the earlier inconclusive bWAPP secret replay with a state-verified result",
+        "reason": "The current BwappSecret adapter checks the stored secret via the read-only secret.php page; the 58-case run records NO_SERVER_PROTECTION for bwapp_secret_change."
       }
     ],
     "real_app_cases": [
@@ -50,7 +50,7 @@
         "app": "bWAPP",
         "known_vulnerable": true,
         "score": 0.734,
-        "note": "The current scanner has no secret-change adapter/oracle.",
+        "note": "Current adapter verifies the stored secret via the read-only secret.php page.",
         "parameter_names": [
           "action",
           "login",
@@ -88,7 +88,7 @@
       "false_positives": 18,
       "missed_vulnerabilities": 6,
       "http_requests_sent": 0,
-      "runtime_seconds": 0.11312,
+      "runtime_seconds": 0.057859,
       "vulnerability_recall": 0.8285714285714286,
       "inconclusive": 0,
       "unresolved_requests": 0,
@@ -122,7 +122,7 @@
       "false_positives": 23,
       "missed_vulnerabilities": 0,
       "http_requests_sent": 0,
-      "runtime_seconds": 0.001991,
+      "runtime_seconds": 0.0045,
       "vulnerability_recall": 1.0,
       "inconclusive": 0,
       "unresolved_requests": 0,
@@ -152,13 +152,13 @@
     {
       "stage": "replay_everything",
       "requests_flagged_for_audit": 58,
-      "true_vulnerabilities_found": 34,
+      "true_vulnerabilities_found": 35,
       "false_positives": 0,
-      "missed_vulnerabilities": 1,
-      "http_requests_sent": 2423,
-      "runtime_seconds": 12.190972,
-      "vulnerability_recall": 0.9714285714285714,
-      "inconclusive": 3,
+      "missed_vulnerabilities": 0,
+      "http_requests_sent": 2487,
+      "runtime_seconds": 4.85465,
+      "vulnerability_recall": 1.0,
+      "inconclusive": 2,
       "unresolved_requests": 0,
       "by_scope": {
         "testbed": {
@@ -172,12 +172,12 @@
         },
         "real_apps": {
           "requests_flagged_for_audit": 4,
-          "true_vulnerabilities_found": 3,
+          "true_vulnerabilities_found": 4,
           "false_positives": 0,
-          "missed_vulnerabilities": 1,
-          "http_requests_sent": 145,
+          "missed_vulnerabilities": 0,
+          "http_requests_sent": 209,
           "unresolved_requests": 0,
-          "inconclusive": 1
+          "inconclusive": 0
         }
       },
       "finding_semantics": "Replay-backed findings: NO_SERVER_PROTECTION and WEAK_TOKEN count as vulnerable. HEADER_CHECK_ONLY and TOKEN_PROTECTED do not. Missing state oracles are represented as INCONCLUSIVE; inconclusive and any unresolved cases count as missed when ground truth is vulnerable.",
@@ -186,13 +186,13 @@
     {
       "stage": "full_system",
       "requests_flagged_for_audit": 58,
-      "true_vulnerabilities_found": 34,
+      "true_vulnerabilities_found": 35,
       "false_positives": 0,
-      "missed_vulnerabilities": 1,
-      "http_requests_sent": 2481,
-      "runtime_seconds": 14.084359,
-      "vulnerability_recall": 0.9714285714285714,
-      "inconclusive": 3,
+      "missed_vulnerabilities": 0,
+      "http_requests_sent": 2488,
+      "runtime_seconds": 4.451992,
+      "vulnerability_recall": 1.0,
+      "inconclusive": 2,
       "unresolved_requests": 0,
       "by_scope": {
         "testbed": {
@@ -200,18 +200,18 @@
           "true_vulnerabilities_found": 31,
           "false_positives": 0,
           "missed_vulnerabilities": 0,
-          "http_requests_sent": 2332,
+          "http_requests_sent": 2278,
           "unresolved_requests": 0,
           "inconclusive": 2
         },
         "real_apps": {
           "requests_flagged_for_audit": 4,
-          "true_vulnerabilities_found": 3,
+          "true_vulnerabilities_found": 4,
           "false_positives": 0,
-          "missed_vulnerabilities": 1,
-          "http_requests_sent": 149,
+          "missed_vulnerabilities": 0,
+          "http_requests_sent": 210,
           "unresolved_requests": 0,
-          "inconclusive": 1
+          "inconclusive": 0
         }
       },
       "finding_semantics": "Replay-backed findings: NO_SERVER_PROTECTION and WEAK_TOKEN count as vulnerable. HEADER_CHECK_ONLY and TOKEN_PROTECTED do not. Missing state oracles are represented as INCONCLUSIVE; inconclusive and any unresolved cases count as missed when ground truth is vulnerable.",
@@ -222,10 +222,10 @@
     "ml_only_flagged_percent_of_all": 18.965517241379317,
     "ml_only_recall": 0.8285714285714286,
     "ml_override_recall": 1.0,
-    "full_system_recall": 0.9714285714285714,
+    "full_system_recall": 1.0,
     "override_additional_candidates": 11,
     "override_additional_vulnerabilities": 6,
-    "full_system_http_delta_percent": 2.3937267849772903,
+    "full_system_http_delta_percent": 0.040209087253728626,
     "ground_truth_vulnerabilities": 35,
     "ground_truth_cases": 58
   },
@@ -242,6 +242,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "NO_SERVER_PROTECTION",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -256,6 +257,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "NO_SERVER_PROTECTION",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -270,6 +272,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "NO_SERVER_PROTECTION",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -284,6 +287,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "HEADER_CHECK_ONLY",
+      "policy_verdict": "HEADER_CHECK_ONLY",
       "note": null
     },
     {
@@ -298,6 +302,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "HEADER_CHECK_ONLY",
+      "policy_verdict": "HEADER_CHECK_ONLY",
       "note": null
     },
     {
@@ -312,6 +317,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "HEADER_CHECK_ONLY",
+      "policy_verdict": "HEADER_CHECK_ONLY",
       "note": null
     },
     {
@@ -326,6 +332,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -340,6 +347,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -354,6 +362,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -368,6 +377,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -382,6 +392,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -396,6 +407,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -410,6 +422,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -424,6 +437,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -438,6 +452,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -452,6 +467,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -466,6 +482,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -480,6 +497,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -494,6 +512,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -508,6 +527,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -522,6 +542,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -536,6 +557,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -550,6 +572,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -564,6 +587,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -578,6 +602,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -592,6 +617,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -606,6 +632,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -620,6 +647,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -634,6 +662,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -648,6 +677,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -662,6 +692,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -676,6 +707,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -690,6 +722,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -704,6 +737,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -718,6 +752,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -732,6 +767,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -746,6 +782,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -760,6 +797,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -774,6 +812,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -788,6 +827,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -802,6 +842,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -816,6 +857,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -830,6 +872,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -844,6 +887,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -858,6 +902,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -872,6 +917,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -886,6 +932,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "NO_SERVER_PROTECTION",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -900,6 +947,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "WEAK_TOKEN",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -914,6 +962,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "NO_SERVER_PROTECTION",
+      "policy_verdict": "HEADER_CHECK_ONLY",
       "note": null
     },
     {
@@ -928,6 +977,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "NO_SERVER_PROTECTION",
+      "policy_verdict": "HEADER_CHECK_ONLY",
       "note": null
     },
     {
@@ -942,6 +992,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -956,6 +1007,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "TOKEN_PROTECTED",
+      "policy_verdict": "POLICY_PROTECTED",
       "note": null
     },
     {
@@ -970,6 +1022,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "INCONCLUSIVE",
+      "policy_verdict": "INCONCLUSIVE",
       "note": null
     },
     {
@@ -984,6 +1037,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "INCONCLUSIVE",
+      "policy_verdict": "INCONCLUSIVE",
       "note": null
     },
     {
@@ -999,6 +1053,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "NO_SERVER_PROTECTION",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": "Post-hoc correction: uses the captured state-changing GET (score 0.296), not the earlier page-view score (0.036). Parameter values are redacted."
     },
     {
@@ -1014,6 +1069,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "NO_SERVER_PROTECTION",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     },
     {
@@ -1026,9 +1082,10 @@
       "override_hints": [
         "secret"
       ],
-      "has_replay_oracle": false,
-      "replay_verdict": "INCONCLUSIVE",
-      "note": "The current scanner has no secret-change adapter/oracle."
+      "has_replay_oracle": true,
+      "replay_verdict": "NO_SERVER_PROTECTION",
+      "policy_verdict": "NO_SERVER_PROTECTION",
+      "note": "Current adapter verifies the stored secret via the read-only secret.php page."
     },
     {
       "case_id": "bwapp_transfer",
@@ -1042,6 +1099,7 @@
       ],
       "has_replay_oracle": true,
       "replay_verdict": "NO_SERVER_PROTECTION",
+      "policy_verdict": "NO_SERVER_PROTECTION",
       "note": null
     }
   ]
